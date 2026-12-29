@@ -13,6 +13,7 @@ from fontTools.ttLib import TTFont
 from cyrillic import cyrillic
 from latin import latin
 from letterforms import box, letterforms, soften
+from ligatures import programming_ligatures
 from punctuation import punctuation
 from symbols import equalities, symbols
 
@@ -380,6 +381,9 @@ def operator_runs(font, weight, italic):
         # Keep each character in its original 600-unit cell for cursor movement.
         swaps = []
         for source, target in zip(before, after, strict=True):
+            if source == target:
+                swaps.append([])
+                continue
             swap = SingleSubstBuilder(font, None)
             swap.mapping = {source: target}
             swap.lookup_index = len(lookups)
@@ -422,11 +426,20 @@ def operator_runs(font, weight, italic):
     rule([f'.g{26970 + offset}', not_equal, end], [triple_slash, neq, eq_r])
     rule([f'.g{27011 + offset}', not_equal, part(26306, 'm'), end],
          ['exclam', 'equal', 'equal', 'equal'])
-    lookups.append(context.build())
-    gsub.LookupList.LookupCount = len(lookups)
-    calt = next(r.Feature for r in gsub.FeatureList.FeatureRecord if r.FeatureTag == 'calt')
-    calt.LookupListIndex.append(len(lookups) - 1)
-    calt.LookupCount = len(calt.LookupListIndex)
+
+    def finish_context():
+        lookups.append(context.build())
+        gsub.LookupList.LookupCount = len(lookups)
+        calt = next(r.Feature for r in gsub.FeatureList.FeatureRecord if r.FeatureTag == 'calt')
+        calt.LookupListIndex.append(len(lookups) - 1)
+        calt.LookupCount = len(calt.LookupListIndex)
+
+    finish_context()
+    # Match the final operator forms, including the expanded equality runs.
+    context = ChainContextSubstBuilder(font, None)
+    programming_ligatures(font, weight, italic, slant, rule)
+    font.setGlyphOrder(glyf.glyphOrder)
+    finish_context()
 
 
 def customize(font, weight, italic, corners):
@@ -506,7 +519,7 @@ def rename(font, style, italic):
     full = FAMILY + ' ' + face
     ps = FAMILY + '-' + face.replace(' ', '')
     names = {
-        1: legacy, 2: sub, 3: '1.990;' + ps, 4: full, 5: 'Version 1.990',
+        1: legacy, 2: sub, 3: '1.991;' + ps, 4: full, 5: 'Version 1.991',
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
         16: FAMILY, 17: face, 21: FAMILY, 22: face,
     }
@@ -514,7 +527,7 @@ def rename(font, style, italic):
     for record in table.names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    font['head'].fontRevision = 1.99
+    font['head'].fontRevision = 1.991
     font['head'].macStyle &= ~64  # normal width within this family
     font['OS/2'].usWidthClass = 5
     return ps

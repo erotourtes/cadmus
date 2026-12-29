@@ -157,16 +157,16 @@ def check_punctuation(font, path):
         if length >= 3:
             assert shape(font, path, word) == plain, (path, word)
 
-    for char in '=-_':
+    for char in '=-_+#':
         base = cmap[ord(char)]
         for length in (1, 2, 3, 4, 5, 8, 32):
             word = char * length
             names = shape(font, path, word)
             assert shape(font, path, word, False) == [base] * length
-            if length not in (2, 3):
+            if char == '#' or length not in (2, 3):
                 assert names == [base] * length, (path, word, names)
                 continue
-            # Equality bars overlap. Hyphens and underscores keep a narrow gap.
+            # Only equality bars overlap. The other runs keep a narrow gap.
             for a, b in zip(names, names[1:]):
                 gap = 600 + glyf[b].xMin - glyf[a].xMax
                 if char == '=':
@@ -174,6 +174,35 @@ def check_punctuation(font, path):
                 else:
                     assert 0 < gap < 600 + glyf[base].xMin - glyf[base].xMax
                     assert (glyf[a].yMin, glyf[a].yMax) == (glyf[base].yMin, glyf[base].yMax)
+
+    sample = 'i++ +++ ### := ::= =: =:= ||> <|| |> <| </> <a/> </span>'
+    assert shape(font, path, sample, False) == [cmap[ord(c)] for c in sample], path
+
+    def centers(loops):
+        # Twice the centre height so half-unit rounding is explicit.
+        return sorted(min(y for _, y in loop) + max(y for _, y in loop) for loop in loops)
+
+    levels = centers(parts('='))
+    for word in (':=', '::=', '=:', '=:='):
+        for name in shape(font, path, word):
+            actual = centers(contours(name))
+            assert all(abs(a - b) <= 1 for a, b in zip(actual, levels, strict=True)), (path, word)
+
+    for word in ('<|', '|>', '<|>', '||>', '<||'):
+        for char, name in zip(word, shape(font, path, word)):
+            if char == '|':
+                flags = glyf[name].getCoordinates(glyf)[2]
+                assert name != cmap[ord('|')] and sum(not (flag & 1) for flag in flags) == 4, (path, word)
+
+    # Check clearance along the slant, where a simple bounding box can overlap.
+    def span(name):
+        slope = 160/966 if font['head'].macStyle & 2 else 0
+        xs = [x - (y - 340) * slope for x, y in contours(name)[0]]
+        return min(xs), max(xs)
+
+    left, slash, right = shape(font, path, '</>')
+    assert slash == cmap[ord('/')]
+    assert span(left)[1] < 600 + span(slash)[0] and span(slash)[1] < 600 + span(right)[0], path
 
     sample = 'snake_case __init__ a___b x____y'
     names = shape(font, path, sample)

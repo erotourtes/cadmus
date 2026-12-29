@@ -35,6 +35,8 @@ Set `editor.fontLigatures` to `false` for separate operator characters. In other
 
 ## Design
 
+Version 1.991 aligns the dots in `:=`, `::=`, `=:` and `=:=` with the equals strokes. The inner arms of `++` and `+++` use the narrow gaps of `--` and `---`. Longer runs and repeated hashes stay separate. Pipe operators such as `|>` have rounded bar ends, and `</>` leaves space on either side of the slash. Try **Operators** with ligatures on and off.
+
 Version 1.99 gives the single-storey `a` a short outward foot to distinguish it from `o` at small sizes. Accented forms and Cyrillic `а` share the change. Select **Alphabet** to compare `boat` with `boot` and `coat` with `coot`.
 
 Version 1.98 gives `Дд` a sweeping left leg and shorter feet, keeps the handwritten loop of italic `д` and curves the arms of `Жж` into the centre stem. Select **Cyrillic** to see the Ukrainian alphabet and code sample alongside sentences in Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian and Russian.
