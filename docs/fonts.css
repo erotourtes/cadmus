@@ -1,0 +1,16 @@
+@font-face { font-family: Cadmus; font-weight: 400; font-style: normal; font-display: swap; src: url("assets/Cadmus-Regular.woff2") format("woff2") }
+@font-face { font-family: Cadmus; font-weight: 400; font-style: italic; font-display: swap; src: url("assets/Cadmus-Italic.woff2") format("woff2") }
+@font-face { font-family: Cadmus; font-weight: 700; font-style: normal; font-display: swap; src: url("assets/Cadmus-Bold.woff2") format("woff2") }
+@font-face { font-family: Cadmus; font-weight: 700; font-style: italic; font-display: swap; src: url("assets/Cadmus-BoldItalic.woff2") format("woff2") }
+@font-face { font-family: Iosevka; font-weight: 400; font-style: normal; font-display: swap; src: url("assets/Iosevka-Regular.woff2") format("woff2") }
+@font-face { font-family: Iosevka; font-weight: 400; font-style: italic; font-display: swap; src: url("assets/Iosevka-Italic.woff2") format("woff2") }
+@font-face { font-family: Iosevka; font-weight: 700; font-style: normal; font-display: swap; src: url("assets/Iosevka-Bold.woff2") format("woff2") }
+@font-face { font-family: Iosevka; font-weight: 700; font-style: italic; font-display: swap; src: url("assets/Iosevka-BoldItalic.woff2") format("woff2") }
+@font-face { font-family: JetBrainsMono; font-weight: 400; font-style: normal; font-display: swap; src: url("assets/JetBrainsMono-Regular.woff2") format("woff2") }
+@font-face { font-family: JetBrainsMono; font-weight: 400; font-style: italic; font-display: swap; src: url("assets/JetBrainsMono-Italic.woff2") format("woff2") }
+@font-face { font-family: JetBrainsMono; font-weight: 700; font-style: normal; font-display: swap; src: url("assets/JetBrainsMono-Bold.woff2") format("woff2") }
+@font-face { font-family: JetBrainsMono; font-weight: 700; font-style: italic; font-display: swap; src: url("assets/JetBrainsMono-BoldItalic.woff2") format("woff2") }
+@font-face { font-family: Hack; font-weight: 400; font-style: normal; font-display: swap; src: url("assets/Hack-Regular.woff2") format("woff2") }
+@font-face { font-family: Hack; font-weight: 400; font-style: italic; font-display: swap; src: url("assets/Hack-Italic.woff2") format("woff2") }
+@font-face { font-family: Hack; font-weight: 700; font-style: normal; font-display: swap; src: url("assets/Hack-Bold.woff2") format("woff2") }
+@font-face { font-family: Hack; font-weight: 700; font-style: italic; font-display: swap; src: url("assets/Hack-BoldItalic.woff2") format("woff2") }

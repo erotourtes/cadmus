@@ -1,4 +1,4 @@
-"""Build Latch Mono from the Iosevka 33.3.1 weight collections."""
+"""Build Cadmus from the Iosevka 33.3.1 weight collections."""
 import argparse
 from pathlib import Path
 
@@ -11,7 +11,7 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = Path.home() / ".local/share/fonts/PkgTTC-Iosevka-33.3.1"
-FAMILY = "Latch Mono"
+FAMILY = "Cadmus"
 WEIGHTS = {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
 # Term Extended uses a 600-unit pitch with single-cell symbols and code ligatures.
 FACES = {False: 4, True: 15}
@@ -345,7 +345,7 @@ def rename(font, style, italic):
         legacy += ' ' + style
     face = sub if legacy == FAMILY else style + (' Italic' if italic else '')
     full = FAMILY + ' ' + face
-    ps = 'LatchMono-' + face.replace(' ', '')
+    ps = FAMILY + '-' + face.replace(' ', '')
     names = {
         1: legacy, 2: sub, 3: '1.400;' + ps, 4: full, 5: 'Version 1.400',
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',

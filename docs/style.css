@@ -1,0 +1,82 @@
+:root {
+  --ink: #253630;
+  --muted: #616d66;
+  --rule: #d3d9d2;
+  --accent: #136955;
+  --paper: #f7f8f3;
+  --size: 18px;
+  --weight: 400;
+  --style: normal;
+  --features: normal;
+  color: var(--ink);
+  background: var(--paper);
+  font: 15px/1.5 system-ui, sans-serif;
+  font-synthesis: none;
+}
+* { box-sizing: border-box }
+body { margin: auto; max-width: 1330px; padding: 0 clamp(20px,5vw,72px) 2rem }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+header, #samples, .settings, .styles, label, h2 { display: flex; align-items: center }
+header { padding: 24px 0; justify-content: space-between; gap: 16px; flex-wrap: wrap }
+#samples { gap: clamp(14px,2.1vw,32px) }
+.settings { gap: 22px }
+button, input, label { cursor: pointer }
+button {
+  background: transparent; color: var(--muted); font: inherit; font-weight: 500;
+  padding: 6px 0; border: 0;
+}
+button:hover, button[aria-pressed=true] { color: var(--accent) }
+#samples button[aria-pressed=true] { box-shadow: inset 0 -2px; font-weight: 650 }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.size, .switch { gap: 10px; white-space: nowrap; font-size: 14px }
+.size input { margin: 0; width: clamp(75px,9vw,135px); accent-color: var(--accent) }
+output { min-width: 5ch; font-variant-numeric: tabular-nums }
+.styles { gap: 3px }
+.styles button { width: 33px; height: 33px; padding: 0; border-radius: 6px; color: var(--ink); font-size: 16px }
+.styles button:hover { background: #e7ebe4 }
+.styles button[aria-pressed=true] { background: #d6ebe0; color: #075646 }
+.styles i { font: italic 600 18px Georgia, serif }
+.switch input {
+  appearance: none; width: 32px; height: 19px; margin: 0; padding: 3px;
+  background: #9da8a0; border-radius: 12px;
+}
+.switch input:checked { background: var(--accent) }
+.switch input::before { content: ''; display: block; width: 13px; height: 13px; border-radius: 50%; background: var(--paper) }
+.switch input:checked::before { transform: translateX(13px) }
+textarea {
+  display: block; width: 100%; margin-bottom: 20px; font: 16px/1.5 Cadmus, monospace;
+  border: 1px solid var(--rule); border-radius: 6px; padding: 12px 16px; tab-size: 4;
+  resize: vertical; color: var(--ink); background: #eef1e9;
+}
+[hidden] { display: none }
+main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+section { border-top: 1px solid var(--rule); padding: 26px 0 34px; min-width: 0 }
+section:nth-child(odd) { padding-right: 4vw }
+section:nth-child(even) { padding-left: 4vw; border-left: 1px solid var(--rule) }
+h2 { margin: 0 0 16px; justify-content: space-between; font-size: 17px; font-weight: 600; letter-spacing: -.025em }
+h2::after, pre { font-family: var(--face), monospace; font-weight: var(--weight); font-style: var(--style); font-feature-settings: var(--features) }
+h2::after { content: '@'; color: var(--accent); font-size: 40px; line-height: 1.15 }
+pre { margin: 0; font-size: var(--size); line-height: 1.52; tab-size: 4; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #9eafa3 transparent }
+.keyword { color: #a3412e }
+.fn { color: #116952 }
+.num { color: #5e4d98 }
+.comment { color: #657369 }
+@media (min-width: 1400px) {
+  section:nth-child(odd) { padding-right: 56px }
+  section:nth-child(even) { padding-left: 56px }
+}
+@media (max-width: 840px) {
+  header { gap: 14px; padding: 16px 0 }
+  main { display: block }
+  section:nth-child(n) { padding: 16px 0 22px; border-left: 0 }
+  h2 { margin-bottom: 10px }
+  h2::after { font-size: 32px }
+}
+@media (max-width: 550px) {
+  body { padding-inline: 16px }
+  #samples, .settings { justify-content: space-between; width: 100%; gap: 5px }
+  .settings { flex-wrap: wrap }
+  .size, .switch { gap: 6px }
+  .size input { width: 21vw }
+  button, .switch, output { font-size: 14px }
+}

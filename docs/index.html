@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cadmus · Compare coding fonts</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="compare.js"></script>
+</head>
+<body>
+  <h1 class="sr-only">Compare Cadmus, Iosevka, JetBrains Mono and Hack</h1>
+  <header>
+    <div id="samples" role="group" aria-label="Sample text">
+      <button aria-pressed="true" data-sample="code">Code</button>
+      <button aria-pressed="false" data-sample="operators">Operators</button>
+      <button aria-pressed="false" data-sample="alphabet">Alphabet</button>
+      <button aria-pressed="false" data-sample="custom">Custom</button>
+    </div>
+    <div class="settings">
+      <label class="size"><input type="range" id="size" min="11" max="36" value="18" aria-label="Font size in pixels"><output for="size">18 px</output></label>
+      <div class="styles">
+        <button id="bold" aria-pressed="false" aria-label="Bold" title="Bold"><b>B</b></button>
+        <button id="italic" aria-pressed="false" aria-label="Italic" title="Italic"><i>I</i></button>
+      </div>
+      <label class="switch"><input type="checkbox" id="ligatures" checked>Ligatures</label>
+    </div>
+  </header>
+  <textarea id="custom" rows="3" hidden aria-label="Text to compare" spellcheck="false" autocapitalize="off"></textarea>
+  <main>
+    <section style="--face: Cadmus"><h2>Cadmus</h2><pre></pre></section>
+    <section style="--face: Iosevka"><h2>Iosevka</h2><pre></pre></section>
+    <section style="--face: JetBrainsMono"><h2>JetBrains Mono</h2><pre></pre></section>
+    <section style="--face: Hack"><h2>Hack</h2><pre></pre></section>
+  </main>
+  <noscript>Enable JavaScript to compare the four fonts.</noscript>
+  <template id="code"><span class="keyword">const</span> <span class="fn">clamp</span> = (x, lo, hi) => {
+  <span class="keyword">if</span> (x &lt;= lo) <span class="keyword">return</span> lo;
+  <span class="keyword">if</span> (x >= hi) <span class="keyword">return</span> hi;
+  <span class="keyword">return</span> x;
+};
+
+<span class="fn">clamp</span>(<span class="num">42</span>, <span class="num">0</span>, <span class="num">100</span>);  <span class="comment">// 0O 1Il |</span></template>
+  <template id="operators">->   -->   &lt;-    &lt;--   &lt;->   &lt;-->
+=>   ==>   &lt;==   &lt;=>   &lt;==>  ===>
+~>   ~~>   &lt;~    &lt;~~   &lt;~>   &lt;~~>
+
+&lt;=   >=    ==    !=    ===   !==
+&lt;&lt;   >>    &amp;&amp;    ||    ??    ?.
+[]   {}    ()    ::    ++    --</template>
+  <template id="alphabet">ABCDEFGHIJKLMNOPQRSTUVWXYZ
+abcdefghijklmnopqrstuvwxyz
+0123456789  0Oø  1Il|  5S  8B
+
+@ # $ % &amp; * + - = / \ ^ _ ~
+. , : ; ' " ` ! ? ( ) [ ] { }
+rn m   cl d   fi fl   {} [] ()</template>
+</body>
+</html>

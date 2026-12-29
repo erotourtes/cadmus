@@ -1,26 +1,28 @@
-# Latch Mono
+# Cadmus
 
 A programming font derived from [Iosevka Term Extended 33.3.1](https://github.com/be5invis/Iosevka/releases/tag/v33.3.1). The eight TrueType files cover Regular, Medium, SemiBold and Bold, each with a matching italic.
 
-Open [preview.html](preview.html) in a browser to try the fonts before installing. Keep it alongside the `fonts` directory. Click **Edit sample** to paste your own code. The preview runs locally.
+Open [docs/index.html](docs/index.html) in a browser to compare Cadmus with Iosevka, JetBrains Mono and Hack. Select **Custom** to paste your own code. The size, style and ligature controls apply to all four samples. The page works offline, and your text stays in the browser.
+
+The complete [docs](docs/) folder is a standalone static site. Serve it directly or use the `/docs` folder on `main` as a GitHub Pages source. The comparison uses the original width of Iosevka. Cadmus and Iosevka use web subsets for the sample text, Latin, Greek, Cyrillic and selected symbols. Characters outside the available glyphs use browser fallback.
 
 ## Install on Linux
 
-Run these commands from the directory containing this file.
+Extract the desktop package or build the fonts first. Run these commands from the directory containing this file.
 
 ```sh
-install -d "$HOME/.local/share/fonts/LatchMono"
-install -m 644 fonts/LatchMono-*.ttf "$HOME/.local/share/fonts/LatchMono/"
-fc-cache -f "$HOME/.local/share/fonts/LatchMono"
+install -d "$HOME/.local/share/fonts/Cadmus"
+install -m 644 fonts/Cadmus-*.ttf "$HOME/.local/share/fonts/Cadmus/"
+fc-cache -f "$HOME/.local/share/fonts/Cadmus"
 ```
 
-Restart your editor and choose **Latch Mono**. Start with Regular at 16 px and a 24 px line height. Try Medium for a darker stroke. The family has its own name and can coexist with Iosevka.
+Restart your editor and choose **Cadmus**. Start with Regular at 16 px and a 24 px line height. Try Medium for a darker stroke. The family has its own name and can coexist with Iosevka.
 
 For VS Code, merge these entries into your settings.
 
 ```json
 {
-  "editor.fontFamily": "'Latch Mono', monospace",
+  "editor.fontFamily": "'Cadmus', monospace",
   "editor.fontSize": 16,
   "editor.lineHeight": 24,
   "editor.fontLigatures": true
@@ -39,18 +41,24 @@ The custom `@` uses a squared outline, an open tail and a single-storey bowl. Th
 
 ## Rebuild
 
-The finished TTFs need no build tools. To regenerate them, extract the upstream `PkgTTC-Iosevka-33.3.1` release with `Iosevka-Regular.ttc`, `Iosevka-Medium.ttc`, `Iosevka-SemiBold.ttc` and `Iosevka-Bold.ttc` in the same folder. The script uses the face indices and glyph names from that version.
+Extract [PkgTTC-Iosevka-33.3.1.zip](https://github.com/be5invis/Iosevka/releases/download/v33.3.1/PkgTTC-Iosevka-33.3.1.zip) with `Iosevka-Regular.ttc`, `Iosevka-Medium.ttc`, `Iosevka-SemiBold.ttc` and `Iosevka-Bold.ttc` in the same folder. The script uses the face indices and glyph names from that version. Set `source_dir` below to that folder. Tests require HarfBuzz's `hb-shape` on your path.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install fonttools==4.56.0
-.venv/bin/python build.py --source "$HOME/.local/share/fonts/PkgTTC-Iosevka-33.3.1"
+.venv/bin/python -m pip install -r requirements.txt
+source_dir="$HOME/.local/share/fonts/PkgTTC-Iosevka-33.3.1"
+.venv/bin/python build.py --source "$source_dir"
+.venv/bin/python check_arrows.py
+.venv/bin/python build_webfonts.py --source "$source_dir"
+.venv/bin/python check_site.py
 ```
 
 Use `--weight Regular` for just the Regular and Italic pair. Use `--output` to write the fonts to another directory.
 
-To check all eight styles after building, run `.venv/bin/python check_arrows.py` with HarfBuzz's `hb-shape` on your path. The checks cover arrowheads, cell widths, comparison and shift operators, and rendering with contextual alternates disabled.
+The checks cover the eight desktop fonts, all sixteen website faces, and Cadmus's arrowheads, cell widths, comparison and shift operators and rendering with contextual alternates disabled. Commit the regenerated WOFF2s after changing the design so the static comparison stays current.
 
 ## License
 
-Iosevka is copyright 2015–2025 Renzhi Li (Belleve Invis). Latch Mono is a modified family distributed under the [SIL Open Font License 1.1](LICENSE.md). Include the license when redistributing the fonts.
+Iosevka is copyright 2015–2025 Renzhi Li (Belleve Invis). Cadmus is a modified family distributed under the [SIL Open Font License 1.1](LICENSE.md). Include the license when redistributing the fonts.
+
+The comparison ships with unmodified WOFF2 files from [JetBrains Mono 2.304](https://github.com/JetBrains/JetBrainsMono/tree/v2.304/fonts/webfonts) and [Hack 3.003](https://github.com/source-foundry/Hack/tree/v3.003/build/web/fonts). Keep the [font licenses](docs/licenses/) with the site.

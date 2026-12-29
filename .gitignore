@@ -1,6 +1,8 @@
 __pycache__/
 .venv/
 fonts/
-LatchMono-*.zip
+Cadmus-*.zip
 dist/
 upstream/
+upstream.zip
+Cadmus.zip

@@ -6,14 +6,14 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 
 
-def shape(path, text, enabled=True):
+def shape(font, path, text, enabled=True):
     data = subprocess.check_output([
         'hb-shape', str(path), '--text=' + text, '--output-format=json',
-        '--features=calt=' + str(int(enabled)),
+        '--features=calt=' + str(int(enabled)), '--no-glyph-names',
     ])
     glyphs = json.loads(data)
     assert len(glyphs) == len(text) and all(g['ax'] == 600 for g in glyphs), text
-    return [g['g'] for g in glyphs]
+    return [font.getGlyphName(g['g']) for g in glyphs]
 
 
 def check(path):
@@ -24,8 +24,8 @@ def check(path):
         def outline(name):
             return tuple(glyf[name].getCoordinates(glyf)[0])
 
-        right = outline(shape(path, '=>')[-1])
-        left = outline(shape(path, '<-')[0])
+        right = outline(shape(font, path, '=>')[-1])
+        left = outline(shape(font, path, '<-')[0])
         assert len(left) == len(right) == 6 and left != right
         assert outline(cmap[ord('>')]) != right
         assert outline(cmap[ord('<')]) != left
@@ -45,15 +45,15 @@ def check(path):
                     cases['<' + shaft + '<'] = {0: left, -1: left}
 
         text = ' '.join(cases)
-        shaped = shape(path, text)
+        shaped = shape(font, path, text)
         index = 0
         for word, expected in cases.items():
             names = shaped[index:index + len(word)]
             for pos, head in expected.items():
                 assert outline(names[pos]) == head, (path, word, names)
             index += len(word) + 1
-        assert shape(path, text, False) == [cmap[ord(c)] for c in text]
-        for name in shape(path, '<= >= << >> == === <<= >>= <<=='):
+        assert shape(font, path, text, False) == [cmap[ord(c)] for c in text]
+        for name in shape(font, path, '<= >= << >> == === <<= >>= <<=='):
             assert outline(name) not in (left, right)
         for c in '⇔⟺':
             glyph = glyf[cmap[ord(c)]]
@@ -62,7 +62,7 @@ def check(path):
 
 
 if __name__ == '__main__':
-    files = sorted((Path(__file__).parent / 'fonts').glob('LatchMono-*.ttf'))
+    files = sorted((Path(__file__).parent / 'fonts').glob('Cadmus-*.ttf'))
     assert len(files) == 8
     for file in files:
         check(file)
