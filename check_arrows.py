@@ -59,8 +59,9 @@ def check_cyrillic(font, path):
     for code in range(0x0483, 0x0488):
         assert font['hmtx'][cmap[code]][0] == 0, (path, hex(code))
 
-    for lang, word in [('ru', 'Ещё Йод'), ('uk', 'Їжак ґанок Єдність'), ('be', 'Воўк'),
-                       ('bg', 'Щъркелът'), ('sr', 'Љубав ђурђевак'), ('mk', 'Ѓорѓи враќа')]:
+    for lang, word in [('uk', 'Слава Україні! Джміль ґанок Єдність Життя'), ('be', 'Воўк'),
+                       ('bg', 'Щъркелът'), ('sr', 'Љубав ђурђевак'), ('mk', 'Ѓорѓи враќа'),
+                       ('ru', 'Ещё Йод')]:
         names = shape(font, path, word, language=lang)
         assert names == shape(font, path, word, language=lang, decompose=True), (path, word)
 
@@ -80,6 +81,14 @@ def check_cyrillic(font, path):
         assert letter.getCoordinates(glyf)[0] != glyf[cmap[ord(digit)]].getCoordinates(glyf)[0]
     for char in 'ФфЫы':
         assert glyf[cmap[ord(char)]].numberOfContours == 3, (path, char)
+    for char in 'Дд':
+        letter = glyf[cmap[ord(char)]]
+        assert letter.numberOfContours == 2, (path, char)
+        cursive = char == 'д' and bool(font['head'].macStyle & 2)
+        assert (letter.yMin > -10 if cursive else -150 < letter.yMin < -100), (path, char)
+    for char in 'Жж':
+        letter = glyf[cmap[ord(char)]]
+        assert letter.numberOfContours == 1 and letter.yMin == 0, (path, char)
 
 
 def check_punctuation(font, path):

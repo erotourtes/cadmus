@@ -79,6 +79,103 @@ def cyrillic(font, weight, italic, slant):
         p.closePath()
         put(char, path)
 
+    # Д has a sweeping left leg like Л. Keep the two short feet outside
+    # the counter, so the baseline stays clear even at text sizes.
+    for char, top in (('Д', 735), ('д', 520)):
+        path, p = begin()
+        if char == 'д' and italic:
+            # The cursive д turns back into its bowl from the right.
+            p.moveTo((x + 161, -3))
+            p.qCurveTo((x, -3), (x, 165))
+            p.lineTo((x, 342))
+            p.qCurveTo((x, 504), (x + 161, 504))
+            p.lineTo((r - 111, 504))
+            p.qCurveTo((r - 56, 504), (r - 5, 444 - 5 * level))
+            p.qCurveTo((r - 40, 692 - bar), (162, 735 - bar))
+            p.qCurveTo((162 - bar/2, 742 - bar), (162 - bar/2, 735 - bar/2))
+            p.qCurveTo((162 - bar/2, 735), (162, 735))
+            p.qCurveTo((z, 735), (z, 378))
+            p.lineTo((z, 165))
+            p.qCurveTo((z, -3), (z - 161, -3))
+            p.closePath()
+            box(p, l, bar - 3, r, 504 - bar, 97 - 6 * level, True)
+            put(char, path)
+            continue
+
+        a, b = 167 - 4 * level, 483 + 4 * level
+        edge = 48 - 3 * level
+        foot = -131 + narrow/2
+        shoulder = 58 + 3 * level
+        sweep = 352 if char == 'Д' else 274
+        p.moveTo((edge, foot))
+        p.lineTo((edge, bar - radius))
+        p.qCurveTo((edge, bar), (edge + radius, bar))
+        p.lineTo((edge + 41, bar))
+        p.qCurveTo((a, bar + 54), (a, sweep))
+        p.lineTo((a, top - shoulder))
+        p.qCurveTo((a, top), (a + shoulder, top))
+        p.lineTo((b - shoulder, top))
+        p.qCurveTo((b, top), (b, top - shoulder))
+        p.lineTo((b, bar))
+        p.lineTo((600 - edge - radius, bar))
+        p.qCurveTo((600 - edge, bar), (600 - edge, bar - radius))
+        p.lineTo((600 - edge, foot))
+        p.qCurveTo((600 - edge, -131), (600 - edge - narrow/2, -131))
+        p.qCurveTo((600 - edge - narrow, -131), (600 - edge - narrow, foot))
+        p.lineTo((600 - edge - narrow, 0))
+        p.lineTo((edge + narrow, 0))
+        p.lineTo((edge + narrow, foot))
+        p.qCurveTo((edge + narrow, -131), (edge + narrow/2, -131))
+        p.qCurveTo((edge, -131), (edge, foot))
+        p.closePath()
+        p.moveTo((a + 11 + 5 * level, bar))
+        p.lineTo((b - stem, bar))
+        p.lineTo((b - stem, top - bar))
+        p.lineTo((a + stem, top - bar))
+        p.lineTo((a + stem, sweep))
+        p.qCurveTo((a + stem, bar + 77), (a + 11 + 5 * level, bar))
+        p.closePath()
+        put(char, path)
+
+    # Join the arms of Ж with a continuous turn at the waist. Rotate
+    # the left half around the centre to draw the right half.
+    for char, top in (('Ж', 735), ('ж', 520)):
+        path, p = begin()
+        mid = top / 2
+        side = 300 - narrow/2
+        tip = 44 - level * 4
+        width = narrow + (5 if char == 'ж' else 2)
+        bend = 93 if char == 'Ж' else 85
+        outer, inner = 123 - level * 4, 198 + 3 * level
+        waist = 172 - level * 4
+        # Continue each diagonal into its curve along the same tangent.
+        slope = (outer - tip) / (mid - 78)
+        rise = (inner - tip - width) / (mid - bend)
+        join = inner + rise * (bend - thin/2)
+        p.moveTo((side, narrow/2))
+        for sign in (1, -1):
+            def pt(u, v):
+                return (300 + sign * (u - 300), mid + sign * v)
+
+            p.lineTo(pt(side, -thin/2))
+            p.qCurveTo(pt(join, -thin/2), pt(inner, -bend))
+            p.lineTo(pt(tip + width + 34 * rise, 34 - mid))
+            p.qCurveTo(pt(tip + width, -mid), pt(tip + width/2, -mid))
+            p.qCurveTo(pt(tip, -mid), pt(tip + slope * 36, 36 - mid))
+            p.lineTo(pt(outer, -78))
+            p.qCurveTo(pt(outer + slope * 60, -18), pt(waist, 0))
+            p.qCurveTo(pt(outer + slope * 60, 18), pt(outer, 78))
+            p.lineTo(pt(tip + slope * 36, mid - 36))
+            p.qCurveTo(pt(tip, mid), pt(tip + width/2, mid))
+            p.qCurveTo(pt(tip + width, mid), pt(tip + width + 34 * rise, mid - 34))
+            p.lineTo(pt(inner, bend))
+            p.qCurveTo(pt(join, thin/2), pt(side, thin/2))
+            p.lineTo(pt(side, mid - narrow/2))
+            p.qCurveTo(pt(side, mid), pt(300, mid))
+            p.qCurveTo(pt(600 - side, mid), pt(600 - side, mid - narrow/2))
+        p.closePath()
+        put(char, path)
+
     # Fit the two counters of upright в into the x-height. Its italic
     # counterpart keeps the source's continuous, handwritten loop.
     if not italic:

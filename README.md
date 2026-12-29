@@ -35,7 +35,9 @@ Set `editor.fontLigatures` to `false` for separate operator characters. In other
 
 ## Design
 
-Version 1.97 brings Cadmus's softly squared curves to Cyrillic. The upturned stroke on `б` and rounded ends of `З` distinguish them from `6` and `3`. Select **Cyrillic** to compare Russian, Ukrainian, Belarusian, Bulgarian, Serbian and Macedonian in all four families. Try Italic to see the language-specific letterforms in context.
+Version 1.98 gives `Дд` a sweeping left leg and shorter feet, keeps the handwritten loop of italic `д` and curves the arms of `Жж` into the centre stem. Select **Cyrillic** to see the Ukrainian alphabet and code sample alongside sentences in Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian and Russian.
+
+Version 1.97 brings Cadmus's softly squared curves to Cyrillic. The upturned stroke on `б` and rounded ends of `З` distinguish them from `6` and `3`. Try Italic to see the language-specific letterforms in context.
 
 Version 1.96 gives `ß` a level middle stroke with softly squared corners. The hook of `f` now reaches the height of `h` and `l`, while `ḟ` keeps a shorter hook to leave room for the dot.
 
