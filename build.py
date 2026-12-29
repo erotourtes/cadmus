@@ -11,6 +11,8 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 from letterforms import letterforms, soften
+from punctuation import punctuation
+from symbols import equalities, symbols
 
 ROOT = Path(__file__).resolve().parent
 SOURCE = Path.home() / ".local/share/fonts/PkgTTC-Iosevka-33.3.1"
@@ -325,6 +327,9 @@ def customize(font, weight, italic, corners):
         metrics[base] = metrics[alt]
     replacements = {
         **letterforms(font, weight, italic, slant),
+        **punctuation(weight, italic, slant),
+        **symbols(font, weight, italic, slant),
+        **equalities(font, weight, italic, slant),
         'at': at_sign(weight, italic),
         'bracketleft': soften(bracket(corners, False, italic), 37),
         'bracketright': soften(bracket(corners, True, italic), 37),
@@ -341,6 +346,10 @@ def customize(font, weight, italic, corners):
     for name in font.getGlyphOrder():
         glyph = glyf[name]
         if glyph.isComposite():
+            # These offsets were designed for Iosevka's raised asterisk.
+            for component in glyph.components:
+                if component.glyphName == 'asterisk':
+                    component.glyphName = 'asterisk.VSAB-1'
             composites[name] = glyph.getComponentNames(glyf)
         elif glyph.numberOfContours > 0 and glyph.flags[0] & 0x40:
             # A repeated first point flag in the TTC duplicates OVERLAP_SIMPLE.
@@ -370,7 +379,7 @@ def rename(font, style, italic):
     full = FAMILY + ' ' + face
     ps = FAMILY + '-' + face.replace(' ', '')
     names = {
-        1: legacy, 2: sub, 3: '1.700;' + ps, 4: full, 5: 'Version 1.700',
+        1: legacy, 2: sub, 3: '1.900;' + ps, 4: full, 5: 'Version 1.900',
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
         16: FAMILY, 17: face, 21: FAMILY, 22: face,
     }
@@ -378,7 +387,7 @@ def rename(font, style, italic):
     for record in table.names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    font['head'].fontRevision = 1.7
+    font['head'].fontRevision = 1.9
     font['head'].macStyle &= ~64  # normal width within this family
     font['OS/2'].usWidthClass = 5
     return ps

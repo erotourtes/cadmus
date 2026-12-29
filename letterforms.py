@@ -374,7 +374,7 @@ def letterforms(font, weight, italic, slant):
         name = cmap[ord(digit)]
         forms[name] = soften(font['glyf'][name], stem/4)
 
-    names = [cmap[ord(c)] for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZfklmstvwxyz!#$%&()*+,-/:;=?\\^_{|}']
+    names = [cmap[ord(c)] for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZfklmstvwxyz#$%&+-/=\\^_`|']
     for name in names + ['dotlessi', 'uni0237']:
         if name not in forms:
             forms[name] = soften(font['glyf'][name], stem/2)

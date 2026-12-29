@@ -35,6 +35,10 @@ Set `editor.fontLigatures` to `false` for separate operator characters. In other
 
 ## Design
 
+Version 1.9 gives `i` and `j` softly squared dots, reshapes the bowls of `&`, and centers `~` on the same axis as `=`. The bars of `==`, `===`, `!=` and `!==` now join smoothly. The two short vertical strokes of `$` extend into its curves to distinguish it from `S` at small sizes. Compare `$50`, `S50` and `550` in **Numbers**.
+
+Version 1.8 gives `?` a squared top and a short diagonal bend. The punctuation in `?!.,:;` shares a softly squared dot. The six-spoke `*` sits on the same axis as `+` and `=`, with separate positioning in `/*` and `*/`. Braces and parentheses follow the height of the square brackets. Select **Operators** in the comparison to see the new shapes in code.
+
 Version 1.7 rounds the outer tips of code arrows and brings the two bars of `=>`, `==>` and `<=>` closer together. The same treatment applies to left-facing arrows, extended arrows and the horizontal Unicode arrows listed below. The diagonal ends stay flat. Comparisons such as `>` and `>=` retain their shapes.
 
 Version 1.6 gives `2` a straight diagonal, `3` flat horizontal strokes and `5` a squared lower curve. The new `6` and `9` share a rounded rectangular bowl, and `8` has a slightly larger lower loop. The footed `1`, open `4` and `7` have flatter stroke ends. The dotted `0` and the 600-unit pitch are unchanged.
@@ -76,7 +80,7 @@ source_dir="$HOME/.local/share/fonts/PkgTTC-Iosevka-33.3.1"
 
 Use `--weight Regular` for just the Regular and Italic pair. Use `--output` to write the fonts to another directory.
 
-The checks cover the eight desktop fonts, all sixteen website faces, and Cadmus's arrowheads, cell widths, comparison and shift operators and rendering with contextual alternates disabled. Commit the regenerated WOFF2s after changing the design so the static comparison stays current.
+The checks cover the eight desktop fonts, all sixteen website faces, and Cadmus's punctuation, arrowheads, cell widths, comparison and shift operators and rendering with contextual alternates disabled. Commit the regenerated WOFF2s after changing the design so the static comparison stays current.
 
 ## License
 

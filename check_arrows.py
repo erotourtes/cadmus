@@ -1,4 +1,4 @@
-"""Check digits and arrow ligatures with HarfBuzz and FontTools after building."""
+"""Check punctuation, digits and arrow ligatures with HarfBuzz and FontTools."""
 import json
 import subprocess
 from pathlib import Path
@@ -16,8 +16,60 @@ def shape(font, path, text, enabled=True):
     return [font.getGlyphName(g['g']) for g in glyphs]
 
 
+def check_punctuation(font, path):
+    cmap, glyf = font.getBestCmap(), font['glyf']
+
+    def contours(name):
+        coords, ends, _ = glyf[name].getCoordinates(glyf)
+        return [list(coords[start+1:end+1]) for start, end in zip([-1] + list(ends), ends)]
+
+    def parts(char):
+        return contours(cmap[ord(char)])
+
+    dot, = parts('.')
+    assert parts('?')[0] == parts('!')[0] == parts(':')[1] == dot
+    assert parts(':')[0] == parts(';')[0]
+    assert parts(';')[1] == parts(',')[0] and min(y for x, y in parts(',')[0]) < 0
+    for char in '[]{}()':
+        glyph = glyf[cmap[ord(char)]]
+        assert abs(glyph.yMax - 823) <= 3 and abs(glyph.yMin + 143) <= 3, (path, char)
+
+    # Contextual substitutions can move punctuation but must keep its shape.
+    sample = '?? ?. ?: !! :: ;; ... * ** *= /* */'
+    assert shape(font, path, sample, False) == [cmap[ord(c)] for c in sample]
+    for char, name in zip(sample, shape(font, path, sample)):
+        if char in ' =/':
+            continue
+        expected, actual = parts(char), contours(name)
+        assert list(map(len, expected)) == list(map(len, actual)), (path, name)
+        offsets = [(u - x, v - y) for a, b in zip(expected, actual)
+                   for (x, y), (u, v) in zip(a, b)]
+        dx, dy = zip(*offsets)
+        # Slanting the raised asterisk before rounding can shift x by one unit.
+        tolerance = 1 if char == '*' and font['head'].macStyle & 2 else 0
+        assert max(dx) - min(dx) <= tolerance and min(dy) == max(dy), (path, name)
+    star = glyf[cmap[ord('*')]]
+    assert star.yMin + star.yMax == 680 and star.numberOfContours == 1
+
+    for char in 'ij':
+        tittle = parts(char)[-1]
+        assert len(tittle) == len(dot) and min(y for _, y in tittle) > 520
+    assert len(parts('&')) == 3 and len(parts('$')) == 1
+    dollar = glyf[cmap[ord('$')]]
+    assert dollar.yMax > 800 and dollar.yMin < -90
+    assert glyf[cmap[ord('~')]].yMin + glyf[cmap[ord('~')]].yMax == 680
+    assert contours(shape(font, path, '~=')[0]) == parts('~')
+
+    operators = '== === != !=='
+    for char, name in zip(operators, shape(font, path, operators)):
+        if char == '=':
+            # Joined bars use the same rounded-rectangle construction as '='.
+            assert [len(loop) for loop in contours(name)] == [12, 12], (path, name)
+
+
 def check(path):
     with TTFont(path) as font:
+        check_punctuation(font, path)
         glyf = font['glyf']
         cmap = font.getBestCmap()
 
@@ -81,7 +133,7 @@ def check(path):
             glyph = glyf[cmap[ord(c)]]
             assert curve_controls(cmap[ord(c)]) == (4 if c in '↔⇔⟷⟺' else 2)
             assert glyph.numberOfContours == (2 if c in '⇔⟺' else 1) and glyph.yMin > 0
-        print(f'{path.name} passed digit checks and {len(cases)} arrow cases')
+        print(f'{path.name} passed punctuation, digits and {len(cases)} arrow cases')
 
 
 if __name__ == '__main__':
