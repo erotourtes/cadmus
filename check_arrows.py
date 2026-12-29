@@ -184,7 +184,14 @@ def check_punctuation(font, path):
     assert len(parts('0')[-1]) == len(dot)
     assert glyf[cmap[ord('Q')]].yMin < -100
     assert len({tuple(parts(c)[0]) for c in '$5Ss'}) == 4
-    assert parts('G')[0][-7:] == parts('a')[0][-7:]
+    assert parts('G')[0][-7:] == parts('d')[0][-7:]
+    # The outward foot distinguishes a from o at small sizes, even in italics.
+    def foot_edge(char):
+        return max(x for x, y in parts(char)[0] if y < 100)
+
+    assert 50 <= foot_edge('a') - foot_edge('d') <= 75, path
+    for char in 'àáäåа':  # Includes Cyrillic small a.
+        assert parts(char)[:2] == parts('a'), (path, char)
     assert glyf[cmap[ord('m')]].yMax == glyf[cmap[ord('n')]].yMax
     # B and P have a long, uninterrupted left stem. The two loops of 8
     # have a break in the silhouette on both sides at the waist.

@@ -35,6 +35,8 @@ Set `editor.fontLigatures` to `false` for separate operator characters. In other
 
 ## Design
 
+Version 1.99 gives the single-storey `a` a short outward foot to distinguish it from `o` at small sizes. Accented forms and Cyrillic `а` share the change. Select **Alphabet** to compare `boat` with `boot` and `coat` with `coot`.
+
 Version 1.98 gives `Дд` a sweeping left leg and shorter feet, keeps the handwritten loop of italic `д` and curves the arms of `Жж` into the centre stem. Select **Cyrillic** to see the Ukrainian alphabet and code sample alongside sentences in Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian and Russian.
 
 Version 1.97 brings Cadmus's softly squared curves to Cyrillic. The upturned stroke on `б` and rounded ends of `З` distinguish them from `6` and `3`. Try Italic to see the language-specific letterforms in context.

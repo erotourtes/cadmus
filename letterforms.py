@@ -251,7 +251,8 @@ def letterforms(font, weight, italic, slant):
         p.qCurveTo((r + 12, low), (r + 6, low + 22))
         p.qCurveTo((r - 23, low), (z - 164, low))
 
-    def bowl(letter):
+    def bowl(letter, x, z):
+        l, r = x + stem, z - stem
         path, p = begin(mirror=letter in 'bp')
         p.moveTo((x + 161, low))
         p.qCurveTo((x, low), (x, 165))
@@ -281,7 +282,16 @@ def letterforms(font, weight, italic, slant):
         elif letter in 'pq':
             p.lineTo((z, -215 + stem/2))
             cap(p, z, r, -215 + stem/2, -1)
-        if letter in 'abd':
+        if letter == 'a':
+            # Turn the stem outward so the foot survives at editor sizes.
+            end = z + 80 - level * 2
+            p.lineTo((z, 119))
+            p.qCurveTo((z, low + bar), (end - bar/2, low + bar))
+            p.qCurveTo((end, low + bar), (end, low + bar/2))
+            p.qCurveTo((end, low), (end - bar/2, low))
+            p.qCurveTo((r + 36, low), (r + 12, 57))
+            p.qCurveTo((r - 27, low), (r - 101, low))
+        elif letter in 'bd':
             short_foot(p)
         else:
             p.lineTo((r, low + 31))
@@ -290,8 +300,10 @@ def letterforms(font, weight, italic, slant):
         box(p, l, low + bar, r, high - bar, 97 - level * 6, True)
         return path.glyph()
 
-    for letter in 'abdpqg':
-        forms[letter] = bowl(letter)
+    # Shift the bowl slightly left to fit the foot in the same 600-unit cell.
+    forms['a'] = bowl('a', x - 13, z - 22)
+    for letter in 'bdpqg':
+        forms[letter] = bowl(letter, x, z)
 
     for letter in ('o', 'O', 'zero'):
         path, p = begin()
@@ -395,7 +407,7 @@ def letterforms(font, weight, italic, slant):
         p.qCurveTo((l, low + bar), (x + 165, low + bar))
         p.lineTo((z - 165, low + bar))
         if letter == 'G':
-            # Turn up into the crossbar and finish with the foot of a.
+            # Turn up into the crossbar and finish with the foot of d.
             end, cross = 282, 402
             p.qCurveTo((r, low + bar), (r, 165))
             p.lineTo((r, cross - bar))
