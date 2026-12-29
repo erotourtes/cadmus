@@ -1,20 +1,47 @@
-"""Check punctuation, digits and arrow ligatures with HarfBuzz and FontTools."""
+"""Check Latin letters, punctuation, digits and arrows with HarfBuzz and FontTools."""
 import json
 import re
 import subprocess
+import unicodedata
 from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
 
-def shape(font, path, text, enabled=True):
+def shape(font, path, text, enabled=True, *, decompose=False):
+    source = unicodedata.normalize('NFD', text) if decompose else text
     data = subprocess.check_output([
-        'hb-shape', str(path), '--text=' + text, '--output-format=json',
+        'hb-shape', str(path), '--text=' + source, '--output-format=json',
         '--features=calt=' + str(int(enabled)), '--no-glyph-names',
     ])
     glyphs = json.loads(data)
     assert len(glyphs) == len(text) and all(g['ax'] == 600 for g in glyphs), text
     return [font.getGlyphName(g['g']) for g in glyphs]
+
+
+def check_latin(font, path):
+    cmap, glyf = font.getBestCmap(), font['glyf']
+    # Latin-1 Supplement, Latin Extended-A/B, IPA, modifiers and Extended Additional.
+    for start, end in ((0xA0, 0x300), (0x1E00, 0x1F00)):
+        for code in range(start, end):
+            assert code in cmap and font['hmtx'][cmap[code]][0] == 600, (path, hex(code))
+        accents = ''.join(chr(i) for i in range(start, end)
+                          if unicodedata.normalize('NFD', chr(i)) != chr(i))
+        assert shape(font, path, accents) == shape(font, path, accents, decompose=True), path
+    for code in range(0x300, 0x370):
+        assert font['hmtx'][cmap[code]][0] == 0, (path, hex(code))
+
+    sample = '«Grüße» ‹élève› „Straße“ ẞ São Łódź Øresund ő ę ĥ'
+    assert shape(font, path, sample) == [cmap[ord(c)] for c in sample], path
+    for char in 'ĺḱǩĥȟḧ':
+        base = unicodedata.normalize('NFD', char)[0]
+        # Italic k includes a second contour inside its loop.
+        contours = glyf[cmap[ord(base)]].numberOfContours
+        coords, ends, _ = glyf[cmap[ord(char)]].getCoordinates(glyf)
+        split = ends[contours - 1] + 1
+        stem = max(y for _, y in coords[:split])
+        accent = min(y for _, y in coords[split:])
+        assert accent - stem >= 45, (path, char)
 
 
 def check_punctuation(font, path):
@@ -124,6 +151,7 @@ def check_punctuation(font, path):
 
 def check(path):
     with TTFont(path) as font:
+        check_latin(font, path)
         check_punctuation(font, path)
         glyf = font['glyf']
         cmap = font.getBestCmap()
@@ -188,7 +216,7 @@ def check(path):
             glyph = glyf[cmap[ord(c)]]
             assert curve_controls(cmap[ord(c)]) == (4 if c in '↔⇔⟷⟺' else 2)
             assert glyph.numberOfContours == (2 if c in '⇔⟺' else 1) and glyph.yMin > 0
-        print(f'{path.name} passed punctuation, digits and {len(cases)} arrow cases')
+        print(f'{path.name} passed Latin, punctuation, digits and {len(cases)} arrow cases')
 
 
 if __name__ == '__main__':

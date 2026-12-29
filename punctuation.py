@@ -75,6 +75,40 @@ def punctuation(weight, italic, slant):
             stop(p)
         forms[name] = path.glyph()
 
+    # Curly quotes inherit the square head of the comma. The double forms
+    # already reference these components in the source font.
+    for name, transform in (
+        ('quotesinglbase', (1, 0, 0, 1, 0, 0)),
+        ('uni02BC', (1, 0, 0, 1, 0, 780 - dot)),
+        ('uni02BB', (-1, 0, 0, -1, 600, 460 + dot)),
+    ):
+        path, p = begin()
+        comma(TransformPen(p, transform))
+        forms[name] = path.glyph()
+
+    # Fit one or two parallel chevrons in the same character cell.
+    for right in (False, True):
+        suffix = 'right' if right else 'left'
+        for prefix, centers in (('guilsingl', (300,)), ('guillemot', (190, 410))):
+            path, p = begin(mirror=right)
+            for center in centers:
+                tip = center - 127
+                inset = 85 + 10 * level
+                p.moveTo((tip + 10, 359))
+                p.lineTo((center + 46, 570))
+                p.qCurveTo((center + 56, 583), (center + 72, 583))
+                p.lineTo((center + inset + 29, 583))
+                p.qCurveTo((center + inset + 55, 583), (center + inset + 40, 562))
+                p.lineTo((tip + inset, 340))
+                p.lineTo((center + inset + 40, 118))
+                p.qCurveTo((center + inset + 55, 97), (center + inset + 29, 97))
+                p.lineTo((center + 72, 97))
+                p.qCurveTo((center + 56, 97), (center + 46, 110))
+                p.lineTo((tip + 10, 321))
+                p.qCurveTo((tip - 5, 340), (tip + 10, 359))
+                p.closePath()
+            forms[prefix + suffix] = path.glyph()
+
     # Match the upright stroke and the gap above the dot in both marks.
     l, r = 300 - stem/2, 300 + stem/2
     base = 220 + 6 * level

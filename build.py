@@ -10,6 +10,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
+from latin import latin
 from letterforms import box, letterforms, soften
 from punctuation import punctuation
 from symbols import equalities, symbols
@@ -440,8 +441,10 @@ def customize(font, weight, italic, corners):
         assert metrics[alt][0] == metrics[base][0] == 600
         glyf[base] = glyf[alt]
         metrics[base] = metrics[alt]
+    letters = letterforms(font, weight, italic, slant)
     replacements = {
-        **letterforms(font, weight, italic, slant),
+        **letters,
+        **latin(font, letters, weight, italic, slant),
         **punctuation(weight, italic, slant),
         **symbols(font, weight, italic, slant),
         **equalities(font, weight, italic, slant),
@@ -495,7 +498,7 @@ def rename(font, style, italic):
     full = FAMILY + ' ' + face
     ps = FAMILY + '-' + face.replace(' ', '')
     names = {
-        1: legacy, 2: sub, 3: '1.940;' + ps, 4: full, 5: 'Version 1.940',
+        1: legacy, 2: sub, 3: '1.950;' + ps, 4: full, 5: 'Version 1.950',
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
         16: FAMILY, 17: face, 21: FAMILY, 22: face,
     }
@@ -503,7 +506,7 @@ def rename(font, style, italic):
     for record in table.names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    font['head'].fontRevision = 1.94
+    font['head'].fontRevision = 1.95
     font['head'].macStyle &= ~64  # normal width within this family
     font['OS/2'].usWidthClass = 5
     return ps
