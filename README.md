@@ -35,6 +35,8 @@ Set `editor.fontLigatures` to `false` for separate operator characters. In other
 
 ## Design
 
+Version 1.92 gives `!=` and `!==` a rounded slash sized to the two or three bars it crosses. Starting at `!===`, the exclamation mark and each equals sign appear separately. The `@` now shares the curved sides of `q` and `p` and the rounded foot of `a`.
+
 Version 1.91 gives `Q` a short descending tail, `0` a softly squared dot and `S` and `s` flatter curves with open ends. Compare `0OQ` and `$5Ss` in **Alphabet**. With ligatures enabled, `==` has two long bars, `===` has three and `!==` adds a slash to the three bars. The dashes in `--` and `---` lengthen toward each other. Runs of four or more equals signs or hyphens display as separate characters. Arrows retain their continuous lines. Select **Operators** to compare the runs.
 
 Version 1.9 gives `i` and `j` softly squared dots, reshapes the bowls of `&`, and centers `~` on the same axis as `=`. The bars of `==`, `===`, `!=` and `!==` now join smoothly. The two short vertical strokes of `$` extend into its curves to distinguish it from `S` at small sizes. Compare `$50`, `S50` and `550` in **Numbers**.
