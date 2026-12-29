@@ -16,6 +16,7 @@
       <button aria-pressed="false" data-sample="operators">Operators</button>
       <button aria-pressed="false" data-sample="alphabet">Alphabet</button>
       <button aria-pressed="false" data-sample="languages">Languages</button>
+      <button aria-pressed="false" data-sample="cyrillic">Cyrillic</button>
       <button aria-pressed="false" data-sample="numbers">Numbers</button>
       <button aria-pressed="false" data-sample="custom">Custom</button>
     </div>
@@ -83,6 +84,21 @@ rn m   cl d   fi fl   {} [] ()</template>
 <span lang="da">København  Ærø  Århus</span>
 <span lang="sv">Smörgås  Malmö  Örebro</span>
 <span lang="is">Þingvellir  Reykjavík  góðan</span></template>
+  <template id="cyrillic"><span class="detail">Бб Жж Яя</span>АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
+абвгдеёжзийклмнопрстуфхцчшщъыьэюя
+Б6б  З3з  О0  ИЙ  ШЩ  ЦЧ  ЪЫЬ
+
+<span lang="ru">Съешь ещё этих мягких булок.</span>
+<span lang="uk">Їжак іде через подвір’я до ґанку.</span>
+<span lang="be">Сёння цёплы восеньскі дзень.</span>
+<span lang="bg">Щъркелът лети над града.</span>
+<span lang="sr">Љубав, срећа и ђурђевак.</span>
+<span lang="mk">Ѓорѓи се враќа дома.</span>
+
+<span class="keyword">const</span> цены = [<span class="num">12</span>, <span class="num">35</span>, <span class="num">48</span>];
+<span class="keyword">const</span> итог = цены.<span class="fn">reduce</span>(
+  (сумма, цена) => сумма + цена, <span class="num">0</span>
+);</template>
   <template id="numbers"><span class="detail">0123456789</span>0O  1Il  2Z  5S  6b  8B  9g
 $5Ss  $50  S50  550  $5.00
 0%  5%  50%  99.9%  100%

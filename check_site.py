@@ -13,10 +13,12 @@ from check_arrows import check
 def verify(tmp):
     css = (DOCS / 'fonts.css').read_text()
     html = (DOCS / 'index.html').read_text()
-    assert 'data-sample="languages"' in html
-    sample = html.split('<template id="languages">')[1].split('</template>')[0]
-    languages = ElementTree.fromstring('<sample>' + sample + '</sample>')
-    characters = set(''.join(languages.itertext())) - {'\n'}
+    characters = set()
+    for name in ('languages', 'cyrillic'):
+        assert f'data-sample="{name}"' in html
+        sample = html.split(f'<template id="{name}">')[1].split('</template>')[0]
+        content = ElementTree.fromstring('<sample>' + sample + '</sample>')
+        characters.update(''.join(content.itertext()).replace('\n', ''))
     for asset in ('fonts.css', 'style.css', 'compare.js'):
         assert asset in html and (DOCS / asset).is_file()
     for family in (FAMILY, 'Iosevka', 'JetBrainsMono', 'Hack'):
