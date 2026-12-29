@@ -29,63 +29,56 @@ def slant(pen, italic):
 
 
 def at_sign(weight, italic):
-    """Flat shoulders, a single-storey bowl, and a short open return."""
+    """Fit a single-storey bowl and open return in a single cell."""
     path = TTGlyphPen(None)
     p = slant(path, italic)
-    step = (weight - 400) / 100
-    # Keep more white space in the bowl than a linear weight increase allows.
-    stem = 74 + 8 * step
-    bar = 72 + 8 * step
-    left = 37 - step * 3 + (17 if italic else 0)
+    level = (weight - 400) // 100
+    # Allow for three vertical strokes and the narrow gap between the bowls.
+    stem = 74 + 8 * level
+    bar = 72 + 8 * level
+    left = 37 - level * 3 + (17 if italic else 0)
     right = 600 - left
     top, bottom = 770, -90
     inner = right - stem
-    bowl = 224 - 2 * step
-    high, low = 533 + 3 * step, 124 - 3 * step
-    tail = 394 + 2 * step
+    bowl = 224 - 2 * level
+    high, low = 533 + 3 * level, 124 - 3 * level
+    tail = 403 + 2 * level
+    outer = 172
+    turn = 128
 
-    p.moveTo((tail, bottom))
-    p.lineTo((left + 144, bottom))
-    p.qCurveTo((left + 47, bottom), (left, bottom + 52), (left, bottom + 161))
-    p.lineTo((left, top - 161))
-    p.qCurveTo((left, top - 52), (left + 47, top), (left + 144, top))
-    p.lineTo((right - 130, top))
-    p.qCurveTo((right - 39, top), (right, top - 45), (right, top - 151))
-    p.lineTo((right, low))
-    p.lineTo((inner + 22, low))
-    p.lineTo((inner + 6, low + 42))
-    p.qCurveTo((inner - 15, low), (inner - 79, low))
-    p.lineTo((bowl + 129, low))
-    p.qCurveTo((bowl + 38, low), (bowl, low + 50), (bowl, low + 163))
-    p.lineTo((bowl, high - 163))
-    p.qCurveTo((bowl, high - 50), (bowl + 38, high), (bowl + 129, high))
-    p.lineTo((inner - 82, high))
-    p.qCurveTo((inner - 27, high), (inner, high - 44))
-    p.lineTo((inner, top - bar - 79))
-    p.qCurveTo((inner, top - bar - 19), (inner - 15, top - bar), (inner - 65, top - bar))
-    p.lineTo((left + stem + 83, top - bar))
-    p.qCurveTo((left + stem + 21, top - bar), (left + stem, top - bar - 24),
-               (left + stem, top - bar - 94))
-    p.lineTo((left + stem, bottom + bar + 94))
-    p.qCurveTo((left + stem, bottom + bar + 24), (left + stem + 21, bottom + bar),
-               (left + stem + 83, bottom + bar))
-    p.lineTo((tail, bottom + bar))
+    # Outer stroke with the same quadratic shoulders as o and q.
+    p.moveTo((tail - bar/2, bottom))
+    p.lineTo((left + outer, bottom))
+    p.qCurveTo((left, bottom), (left, bottom + outer))
+    p.lineTo((left, top - outer))
+    p.qCurveTo((left, top), (left + outer, top))
+    p.lineTo((right - outer, top))
+    p.qCurveTo((right, top), (right, top - outer))
+    p.lineTo((right, low + stem/2))
+
+    # Repeat the rounded foot of a and its small notch at the stem.
+    p.qCurveTo((right, low), (right - stem/2, low))
+    p.qCurveTo((inner + 10, low), (inner + 5, low + 20))
+    p.qCurveTo((inner - 21, low), (right - turn, low))
+    p.lineTo((bowl + turn, low))
+    p.qCurveTo((bowl, low), (bowl, low + turn))
+    p.lineTo((bowl, high - turn))
+    p.qCurveTo((bowl, high), (bowl + turn, high))
+    p.lineTo((right - turn, high))
+    p.qCurveTo((inner - 22, high), (inner, high - 24))
+
+    p.lineTo((inner, top - outer))
+    p.qCurveTo((inner, top - bar), (right - outer, top - bar))
+    p.lineTo((left + outer, top - bar))
+    p.qCurveTo((left + stem, top - bar), (left + stem, top - outer))
+    p.lineTo((left + stem, bottom + outer))
+    p.qCurveTo((left + stem, bottom + bar), (left + outer, bottom + bar))
+    p.lineTo((tail - bar/2, bottom + bar))
+    p.qCurveTo((tail, bottom + bar), (tail, bottom + bar/2))
+    p.qCurveTo((tail, bottom), (tail - bar/2, bottom))
     p.closePath()
 
-    # Counter, wound in the opposite direction.
-    x, y = bowl + stem, low + bar
-    z = high - bar
-    r = min(74, (inner - x) * 0.45)
-    p.moveTo((x + r, y))
-    p.lineTo((inner - r, y))
-    p.qCurveTo((inner - 18, y), (inner, y + 23), (inner, y + 92))
-    p.lineTo((inner, z - 92))
-    p.qCurveTo((inner, z - 23), (inner - 18, z), (inner - r, z))
-    p.lineTo((x + r, z))
-    p.qCurveTo((x + 18, z), (x, z - 23), (x, z - 92))
-    p.lineTo((x, y + 92))
-    p.qCurveTo((x, y + 23), (x + 18, y), (x + r, y))
-    p.closePath()
+    box(p, bowl + stem, low + bar, inner, high - bar, 74 - 6 * level, True)
     return path.glyph()
 
 
