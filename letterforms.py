@@ -243,6 +243,12 @@ def letterforms(font, weight, italic, slant):
         p.qCurveTo((a, y + direction * h), (mid, y + direction * h))
         p.qCurveTo((b, y + direction * h), (b, y))
 
+    def short_foot(p):
+        p.lineTo((z, low + stem/2))
+        p.qCurveTo((z, low), (z - stem/2, low))
+        p.qCurveTo((r + 12, low), (r + 6, low + 22))
+        p.qCurveTo((r - 23, low), (z - 164, low))
+
     def bowl(letter):
         path, p = begin(mirror=letter in 'bp')
         p.moveTo((x + 161, low))
@@ -274,10 +280,7 @@ def letterforms(font, weight, italic, slant):
             p.lineTo((z, -215 + stem/2))
             cap(p, z, r, -215 + stem/2, -1)
         if letter in 'abd':
-            p.lineTo((z, low + stem/2))
-            p.qCurveTo((z, low), (z - stem/2, low))
-            p.qCurveTo((r + 12, low), (r + 6, low + 22))
-            p.qCurveTo((r - 23, low), (z - 164, low))
+            short_foot(p)
         else:
             p.lineTo((r, low + 31))
             p.qCurveTo((r - 29, low), (z - 164, low))
@@ -357,10 +360,10 @@ def letterforms(font, weight, italic, slant):
         p.closePath()
         forms[letter] = path.glyph()
 
-    for letter in 'cCe':
+    for letter in 'cCGe':
         path, p = begin()
-        top = 740 if letter == 'C' else high
-        reach = 184 if letter == 'C' else 137
+        top = 740 if letter in 'CG' else high
+        reach = {'C': 184, 'G': 180}.get(letter, 137)
         p.moveTo((x + 160, low))
         p.qCurveTo((x, low), (x, 165))
         p.lineTo((x, top - 168))
@@ -380,10 +383,22 @@ def letterforms(font, weight, italic, slant):
         p.lineTo((l, 165))
         p.qCurveTo((l, low + bar), (x + 165, low + bar))
         p.lineTo((z - 165, low + bar))
-        end = 112 if letter == 'e' else reach
-        p.qCurveTo((r - 9, low + bar), (r, end))
-        cap(p, r, z, end, 1)
-        p.qCurveTo((z - 6, low), (z - 160, low))
+        if letter == 'G':
+            # Turn up into the crossbar and finish with the foot of a.
+            end, cross = 282, 402
+            p.qCurveTo((r, low + bar), (r, 165))
+            p.lineTo((r, cross - bar))
+            p.lineTo((end + bar/2, cross - bar))
+            p.qCurveTo((end, cross - bar), (end, cross - bar/2))
+            p.qCurveTo((end, cross), (end + bar/2, cross))
+            p.lineTo((z - bar/2, cross))
+            p.qCurveTo((z, cross), (z, cross - bar/2))
+            short_foot(p)
+        else:
+            end = 112 if letter == 'e' else reach
+            p.qCurveTo((r - 9, low + bar), (r, end))
+            cap(p, r, z, end, 1)
+            p.qCurveTo((z - 6, low), (z - 160, low))
         p.closePath()
         if letter == 'e':
             p.moveTo((l, 226 + bar - 4))
@@ -394,6 +409,57 @@ def letterforms(font, weight, italic, slant):
             p.qCurveTo((l, top - bar), (l, 355))
             p.closePath()
         forms[letter] = path.glyph()
+
+    def capital_bowl(letter):
+        path, p = begin()
+        double = letter == 'B'
+        left = (88 if double else 105) - 3 * level
+        inner = left + stem
+        right = 522 + 3 * level
+        # A smaller upper bowl and straight left wall distinguish B from 8.
+        upper_right = right - 34 if double else right
+        mid = 398 if double else 336
+        lower, upper = mid - bar/2, mid + bar/2
+        turn, height = (180, 168) if double else (186, 191)
+        edge = 27 if double else stem/2
+        p.moveTo((left, edge))
+        p.lineTo((left, 708))
+        p.qCurveTo((left, 735), (left + 27, 735))
+        p.lineTo((upper_right - turn, 735))
+        p.qCurveTo((upper_right, 735), (upper_right, 735 - height))
+        if double:
+            p.lineTo((upper_right, 562))
+            p.qCurveTo((upper_right, mid + 37), (right - 121, mid + 4))
+            p.qCurveTo((right, mid - 30), (right, 196))
+            p.lineTo((right, height + 8))
+            p.qCurveTo((right, 0), (right - turn - 10, 0))
+            p.lineTo((left + edge, 0))
+            p.qCurveTo((left, 0), (left, edge))
+        else:
+            p.lineTo((right, lower + height))
+            p.qCurveTo((right, lower), (right - turn, lower))
+            p.lineTo((inner, lower))
+            p.lineTo((inner, edge))
+            cap(p, inner, left, edge, -1)
+        p.closePath()
+
+        def counter(y, top, far, radius, rise):
+            rise = min(rise, (top - y)/2)
+            p.moveTo((inner, y))
+            p.lineTo((far - radius, y))
+            p.qCurveTo((far, y), (far, y + rise))
+            p.lineTo((far, top - rise))
+            p.qCurveTo((far, top), (far - radius, top))
+            p.lineTo((inner, top))
+            p.closePath()
+
+        counter(upper, 735 - bar, upper_right - stem, turn - stem + 8, height - bar + 10)
+        if double:
+            counter(bar, lower, right - stem, turn - stem + 35, height - bar + 22)
+        return path.glyph()
+
+    for letter in 'BP':
+        forms[letter] = capital_bowl(letter)
 
     for letter in 'hnur':
         path, p = begin(mirror=letter == 'u', flip=letter == 'u')
@@ -424,6 +490,38 @@ def letterforms(font, weight, italic, slant):
         cap(p, l, x, stem/2, -1)
         p.closePath()
         forms[letter] = path.glyph()
+
+    # Give m the rounded entry of n and slightly lighter stems for the two arches.
+    path, p = begin()
+    left = 65 - 4 * level
+    right = 600 - left
+    width = stem - 2 - 2 * level
+    inner_left, inner_right = left + width, right - width
+    center_left, center_right = 300 - width/2, 300 + width/2
+    shoulder = high - 133
+    arch = high - bar + 3 + level
+    p.moveTo((left, high - width/2))
+    p.qCurveTo((left, high), (left + width/2, high))
+    p.qCurveTo((inner_left - 12, high), (inner_left - 6, high - 22))
+    p.qCurveTo((inner_left + 20, high), (inner_left + 55, high))
+    p.lineTo((center_left - 33, high))
+    p.qCurveTo((center_left + 32, high), (316 + 3 * level, high - 45))
+    p.qCurveTo((center_right + 12, high), (center_right + 53, high))
+    p.lineTo((inner_right - 33, high))
+    p.qCurveTo((right, high), (right, shoulder))
+    for outer, inner, tip in ((right, inner_right, center_right),
+                              (center_right, center_left, inner_left)):
+        p.lineTo((outer, width/2))
+        cap(p, outer, inner, width/2, -1)
+        p.lineTo((inner, shoulder))
+        radius = (inner - tip) * .4
+        p.qCurveTo((inner, arch), (inner - radius, arch))
+        p.lineTo((tip + radius, arch))
+        p.qCurveTo((tip, arch), (tip, shoulder))
+    p.lineTo((inner_left, width/2))
+    cap(p, inner_left, left, width/2, -1)
+    p.closePath()
+    forms['m'] = path.glyph()
 
     cmap = font.getBestCmap()
     forms.update(numerals(begin, stem, bar, level))

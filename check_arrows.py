@@ -110,6 +110,16 @@ def check_punctuation(font, path):
     assert len(parts('0')[-1]) == len(dot)
     assert glyf[cmap[ord('Q')]].yMin < -100
     assert len({tuple(parts(c)[0]) for c in '$5Ss'}) == 4
+    assert parts('G')[0][-7:] == parts('a')[0][-7:]
+    assert glyf[cmap[ord('m')]].yMax == glyf[cmap[ord('n')]].yMax
+    # B and P have a long, uninterrupted left stem. The two loops of 8
+    # have a break in the silhouette on both sides at the waist.
+    for char in 'BP8':
+        points = parts(char)[0]
+        longest = max(abs(a[1] - b[1]) for a, b in zip(points, points[1:] + points[:1]))
+        assert (longest > 600) == (char != '8'), (path, char)
+    sample = 'Ga 8BPR nm 0x8B 0xB8'
+    assert shape(font, path, sample) == [cmap[ord(c)] for c in sample], path
 
 
 def check(path):
