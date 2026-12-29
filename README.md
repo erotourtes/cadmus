@@ -4,7 +4,7 @@ A programming font derived from [Iosevka Term Extended 33.3.1](https://github.co
 
 Open [docs/index.html](docs/index.html) in a browser to compare Cadmus with Iosevka, JetBrains Mono and Hack. Select **Custom** to paste your own code. The size, style and ligature controls apply to all four samples. The page works offline, and your text stays in the browser.
 
-Each heading estimates how many single-width characters fit across the full browser viewport. Hover over the count or focus it to see the cell width and the capacity of that comparison pane. The estimate excludes editor gutters and sidebars. Select **Alphabet** for a close look at the shapes of `a d o c`.
+Each heading estimates how many single-width characters fit across the full browser viewport. Hover over the count or focus it to see the cell width and the capacity of that comparison pane. The estimate excludes editor gutters and sidebars. Select **Alphabet** for a close look at `a d o c`, or **Numbers** to compare digits with similar letters and see them in timestamps, addresses and numeric literals.
 
 The [docs](docs/) folder is a standalone static site. Serve it directly or [publish it with GitHub Pages](#github-pages). The comparison uses the original width of Iosevka. Cadmus and Iosevka use web subsets for the sample text, Latin, Greek, Cyrillic and selected symbols. Characters outside the available glyphs use browser fallback.
 
@@ -34,6 +34,8 @@ For VS Code, merge these entries into your settings.
 Set `editor.fontLigatures` to `false` for separate operator characters. In other applications the programming ligatures use OpenType contextual alternates (`calt`).
 
 ## Design
+
+Version 1.6 gives `2` a straight diagonal, `3` flat horizontal strokes and `5` a squared lower curve. The new `6` and `9` share a rounded rectangular bowl, and `8` has a slightly larger lower loop. The footed `1`, open `4` and `7` have flatter stroke ends. The dotted `0` and the 600-unit pitch are unchanged.
 
 Version 1.5 introduces a single-storey `a`, square bowls with rounded corners, and taller stems on `b d h k l`. The capitals, digits, brackets and punctuation have softer stroke ends. The cell width, `@`, comparisons and arrows retain their 1.4 designs.
 

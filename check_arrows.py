@@ -1,4 +1,4 @@
-"""Check the arrow ligatures with HarfBuzz and FontTools after building."""
+"""Check digits and arrow ligatures with HarfBuzz and FontTools after building."""
 import json
 import subprocess
 from pathlib import Path
@@ -23,6 +23,15 @@ def check(path):
 
         def outline(name):
             return tuple(glyf[name].getCoordinates(glyf)[0])
+
+        digits = '0123456789'
+        names = [cmap[ord(c)] for c in digits]
+        assert shape(font, path, digits) == shape(font, path, digits, False) == names
+        for name, contours in zip(names, (3, 1, 1, 1, 1, 1, 2, 1, 3, 2)):
+            glyph = glyf[name]
+            assert glyph.numberOfContours == contours, (path, name)
+            assert -3 <= glyph.yMin <= 0 and 735 <= glyph.yMax <= 740, (path, name)
+            assert font['hmtx'][name] == (600, glyph.xMin), (path, name)
 
         right = outline(shape(font, path, '=>')[-1])
         left = outline(shape(font, path, '<-')[0])
@@ -58,7 +67,7 @@ def check(path):
         for c in '⇔⟺':
             glyph = glyf[cmap[ord(c)]]
             assert glyph.numberOfContours == 2 and glyph.yMin > 0
-        print(f'{path.name} passed {len(cases)} arrow cases')
+        print(f'{path.name} passed digit checks and {len(cases)} arrow cases')
 
 
 if __name__ == '__main__':

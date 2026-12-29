@@ -69,6 +69,154 @@ def soften(glyph, radius):
     return path.glyph()
 
 
+def numerals(begin, stem, bar, level):
+    """Draw lining figures with flat shoulders and softly cut terminals."""
+    forms = {}
+    x = 78 - 4 * level
+    z = 600 - x
+    l, r = x + stem, z - stem
+    high, low = 740, -3
+    corner = 16 + 2 * level
+
+    def end(p, edge, center, direction):
+        """Finish a horizontal stroke, travelling left (-1) or right (+1)."""
+        start = edge - direction * corner
+        h = direction * bar / 2
+        p.lineTo((start, center + h))
+        p.qCurveTo((edge, center + h), (edge, center + h - direction * corner))
+        p.lineTo((edge, center - h + direction * corner))
+        p.qCurveTo((edge, center - h), (start, center - h))
+
+    # Two. A straight descending diagonal runs into the baseline in a curve.
+    # Keep both edges parallel and the quadratic joins tangent to the diagonal.
+    def diagonal(px, upper=False):
+        y = 370 + (px - (z - 84)) * 5/7
+        return px, y + (bar * 1.2 if upper else 0)
+
+    path, p = begin()
+    p.moveTo((x, 568))
+    p.qCurveTo((x, high), (x + 174, high))
+    p.lineTo((z - 174, high))
+    p.qCurveTo((z, high), (z, 568))
+    p.lineTo((z, 514))
+    p.qCurveTo((z, 430), (z - 84, 370))
+    p.lineTo(diagonal(l + 62))
+    p.qCurveTo(diagonal(l + 5), (l, bar))
+    end(p, z - 12, bar/2, 1)
+    p.lineTo((x + 34, 0))
+    p.qCurveTo((x, 0), (x, 36))
+    p.qCurveTo(diagonal(x, True), diagonal(x + 88, True))
+    p.lineTo(diagonal(r - 52, True))
+    p.qCurveTo(diagonal(r, True), (r, 521))
+    p.lineTo((r, 568))
+    p.qCurveTo((r, high - bar), (z - 174, high - bar))
+    p.lineTo((x + 174, high - bar))
+    p.qCurveTo((l, high - bar), (l, 568))
+    p.qCurveTo((l, 568 - corner), (l - corner, 568 - corner))
+    p.lineTo((x + corner, 568 - corner))
+    p.qCurveTo((x, 568 - corner), (x, 568))
+    p.closePath()
+    forms['two'] = path.glyph()
+
+    # Three. The shorter middle bar leaves the two openings generous.
+    path, p = begin()
+    mid = 388
+    p.moveTo((z - 174, high))
+    p.qCurveTo((z, high), (z, 568))
+    p.lineTo((z, 529))
+    p.qCurveTo((z, 431), (z - 61, mid))
+    p.qCurveTo((z, mid - 42), (z, 244))
+    p.lineTo((z, 169))
+    p.qCurveTo((z, low), (z - 174, low))
+    end(p, x + 12, low + bar/2, -1)
+    p.lineTo((z - 174, low + bar))
+    p.qCurveTo((r, low + bar), (r, 169))
+    p.lineTo((r, 244))
+    p.qCurveTo((r, mid - bar/2), (z - 174, mid - bar/2))
+    end(p, 213, mid, -1)
+    p.lineTo((z - 174, mid + bar/2))
+    p.qCurveTo((r, mid + bar/2), (r, 529))
+    p.lineTo((r, 568))
+    p.qCurveTo((r, high - bar), (z - 174, high - bar))
+    end(p, x + 12, high - bar/2, -1)
+    p.closePath()
+    forms['three'] = path.glyph()
+
+    # Five. Keep the upper stem straight and the lower turn open.
+    path, p = begin()
+    p.moveTo((x + 54, 735))
+    end(p, z - 17, 735 - bar/2, 1)
+    p.lineTo((l + 16, 735 - bar))
+    p.lineTo((l + 16, 420))
+    p.qCurveTo((l + 53, 444), (x + 190, 444))
+    p.lineTo((z - 174, 444))
+    p.qCurveTo((z, 444), (z, 272))
+    p.lineTo((z, 169))
+    p.qCurveTo((z, low), (z - 174, low))
+    end(p, x + 6, low + bar/2, -1)
+    p.lineTo((z - 174, low + bar))
+    p.qCurveTo((r, low + bar), (r, 169))
+    p.lineTo((r, 272))
+    p.qCurveTo((r, 444 - bar), (z - 174, 444 - bar))
+    p.lineTo((x + 190, 444 - bar))
+    p.qCurveTo((l + 52, 444 - bar), (l + 14, 412 - bar))
+    p.qCurveTo((l + 2, 402 - bar), (l - 12, 402 - bar))
+    p.lineTo((x + 36, 402 - bar))
+    p.qCurveTo((x + 16, 402 - bar), (x + 16, 422 - bar))
+    p.lineTo((x + 16, 697))
+    p.qCurveTo((x + 16, 735), (x + 54, 735))
+    p.closePath()
+    forms['five'] = path.glyph()
+
+    # Six and nine share a bowl and a flat-ended return. Rotate before slanting.
+    for name in ('six', 'nine'):
+        path, p = begin()
+        if name == 'nine':
+            p = TransformPen(p, (-1, 0, 0, -1, 600, high + low))
+        p.moveTo((x + 174, low))
+        p.qCurveTo((x, low), (x, 169))
+        p.lineTo((x, 536))
+        p.qCurveTo((x, high), (x + 198, high))
+        end(p, z - 42, high - bar/2, 1)
+        p.lineTo((x + 198, high - bar))
+        p.qCurveTo((l, high - bar), (l, 536))
+        p.lineTo((l, 412))
+        p.qCurveTo((l + 30, 442), (x + 174, 442))
+        p.lineTo((z - 174, 442))
+        p.qCurveTo((z, 442), (z, 270))
+        p.lineTo((z, 169))
+        p.qCurveTo((z, low), (z - 174, low))
+        p.closePath()
+        box(p, l, low + bar, r, 442 - bar, 175 - stem, True)
+        forms[name] = path.glyph()
+
+    # Eight. Give the lower loop a little more width and height.
+    path, p = begin()
+    a, b = x - 11, z + 11
+    left, right = x + 10, z - 10
+    mid = 386
+    waist = 77 + level * 2
+    p.moveTo((a + 167, low))
+    p.qCurveTo((a, low), (a, 164))
+    p.lineTo((a, 243))
+    p.qCurveTo((a, 340), (a + waist, mid))
+    p.qCurveTo((left, 428), (left, 515))
+    p.lineTo((left, 577))
+    p.qCurveTo((left, high), (left + 163, high))
+    p.lineTo((right - 163, high))
+    p.qCurveTo((right, high), (right, 577))
+    p.lineTo((right, 515))
+    p.qCurveTo((right, 428), (b - waist, mid))
+    p.qCurveTo((b, 340), (b, 243))
+    p.lineTo((b, 164))
+    p.qCurveTo((b, low), (b - 167, low))
+    p.closePath()
+    box(p, left + stem, mid + bar/2, right - stem, high - bar, 174 - stem, True)
+    box(p, a + stem, low + bar, b - stem, mid - bar/2, 181 - stem, True)
+    forms['eight'] = path.glyph()
+    return forms
+
+
 def letterforms(font, weight, italic, slant):
     level = (weight - 400) // 100
     stem = (76, 88, 98, 108)[level]
@@ -219,9 +367,14 @@ def letterforms(font, weight, italic, slant):
         p.closePath()
         forms[letter] = path.glyph()
 
-    # Retain the existing silhouettes and soften the exposed stroke ends.
     cmap = font.getBestCmap()
-    names = [cmap[ord(c)] for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZfklmstvwxyz123456789!#$%&()*+,-/:;=?\\^_{|}']
+    forms.update(numerals(begin, stem, bar, level))
+    # Retain the existing silhouettes, matching the flatter ends of the digits.
+    for digit in '147':
+        name = cmap[ord(digit)]
+        forms[name] = soften(font['glyf'][name], stem/4)
+
+    names = [cmap[ord(c)] for c in 'ABCDEFGHIJKLMNOPQRSTUVWXYZfklmstvwxyz!#$%&()*+,-/:;=?\\^_{|}']
     for name in names + ['dotlessi', 'uni0237']:
         if name not in forms:
             forms[name] = soften(font['glyf'][name], stem/2)

@@ -90,4 +90,5 @@ pre { margin: 0; font-size: var(--size); line-height: 1.52; tab-size: 4; overflo
   .size, .switch { gap: 6px }
   .size input { width: 21vw }
   button, .switch, output { font-size: 14px }
+  #samples button { font-size: clamp(13px, 4vw, 14px) }
 }
