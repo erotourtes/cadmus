@@ -10,7 +10,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-from letterforms import letterforms, soften
+from letterforms import box, letterforms, soften
 from punctuation import punctuation
 from symbols import equalities, symbols
 
@@ -312,12 +312,93 @@ def arrows(font, weight, italic):
     return glyphs
 
 
+def operator_runs(font, weight, italic):
+    """Apply run lengths after Iosevka has selected arrows and comparisons."""
+    level = (weight - 400) // 100
+    inset = (88, 85, 83, 81)[level]
+    radius = 26 + 3 * level
+    glyf = font['glyf']
+    metrics = font['hmtx']
+    gsub = font['GSUB'].table
+    lookups = gsub.LookupList.Lookup
+    context = ChainContextSubstBuilder(font, None)
+
+    def bars(name, x, z, centers, stroke):
+        path = TTGlyphPen(None)
+        p = slant(path, italic)
+        for y in centers:
+            box(p, x, y - stroke/2, z, y + stroke/2, radius)
+        glyph = path.glyph()
+        glyph.recalcBounds(glyf)
+        glyf[name] = glyph
+        metrics[name] = (600, glyph.xMin)
+        return name
+
+    # Short hyphen runs have a smaller gap but retain one dash per keystroke.
+    width = glyf['hyphen'].yMax - glyf['hyphen'].yMin
+    gap = 40 - level
+    dash_l = bars('hyphen.runL', inset, 600 - gap, [340], width)
+    dash_m = bars('hyphen.runM', gap, 600 - gap, [340], width)
+    dash_r = bars('hyphen.runR', gap, 600 - inset, [340], width)
+
+    # Overlap the three parts just enough to hide the interior rounded ends.
+    stroke = (68, 76, 82, 88)[level]
+    centers = (340 - 205, 340, 340 + 205)
+    def triple(name, x, z):
+        return bars(name, x, z, centers, stroke)
+
+    eq_l = triple('equal.tripleL', inset, 600 + radius)
+    eq_m = triple('equal.tripleM', -radius, 600 + radius)
+    eq_r = triple('equal.tripleR', -radius, 600 - inset)
+    neq = triple('equal.tripleNot', inset - 600, 600 + radius)
+    # Refresh the glyph IDs cached before the seven new outlines were added.
+    font.setGlyphOrder(glyf.glyphOrder)
+
+    def part(number, join):
+        return f'.g{number + (26 if italic else 0)}.join-{join}'
+
+    def rule(before, after, prefix=()):
+        # Keep each character in its original 600-unit cell for cursor movement.
+        swaps = []
+        for source, target in zip(before, after, strict=True):
+            swap = SingleSubstBuilder(font, None)
+            swap.mapping = {source: target}
+            swap.lookup_index = len(lookups)
+            lookups.append(swap.build())
+            swaps.append([swap])
+        context.rules.append(ChainContextualRule(
+            [[n] for n in prefix], [[n] for n in before], [], swaps))
+
+    # Version 33.3.1 shapes four and longer runs as L M M R, followed
+    # by any number of extensions. Restore the separate base glyphs.
+    for base, first, triple_parts in (
+        ('equal', 25982, [eq_l, eq_m, eq_r]),
+        ('hyphen', 25586, [dash_l, dash_m, dash_r]),
+    ):
+        left = part(first, 'r')
+        middle = part(first + 324, 'm')
+        right = part(first + 296, 'l')
+        extension = part(first + 332, 'l')
+        rule([left, middle, middle, right], [base] * 4)
+        rule([extension], [base], prefix=[base])
+        rule([left, middle, right], triple_parts)
+
+    rule(['hyphen', 'hyphen'], [dash_l, dash_r])
+    rule([part(26018, 'm'), part(26278, 'l')], [neq, eq_r],
+         prefix=[f'.g{26970 + (26 if italic else 0)}'])
+    lookups.append(context.build())
+    gsub.LookupList.LookupCount = len(lookups)
+    calt = next(r.Feature for r in gsub.FeatureList.FeatureRecord if r.FeatureTag == 'calt')
+    calt.LookupListIndex.append(len(lookups) - 1)
+    calt.LookupCount = len(calt.LookupListIndex)
+
+
 def customize(font, weight, italic, corners):
     glyf = font['glyf']
     metrics = font['hmtx']
     variants = {
-        'zero': 'zero.cv10-6', 'one': 'one.cv01-3', 'four': 'four.cv04-7',
-        'Q': 'Q.cv26-5', 'l': 'l.cv47-10', 't': 't.cv54-8',
+        'one': 'one.cv01-3', 'four': 'four.cv04-7',
+        'l': 'l.cv47-10', 't': 't.cv54-8',
     }
     if not italic:
         variants.update(f='f.cv41-12', g='g.cv42-8', y='y.cv59-4')
@@ -340,6 +421,7 @@ def customize(font, weight, italic, corners):
         glyph.recalcBounds(glyf)
         glyf[name] = glyph
         metrics[name] = (metrics[name][0], glyph.xMin)
+    operator_runs(font, weight, italic)
     # Recompute bearings for dependent composites such as accented letters.
     changed = set(variants) | set(replacements)
     composites = {}
@@ -379,7 +461,7 @@ def rename(font, style, italic):
     full = FAMILY + ' ' + face
     ps = FAMILY + '-' + face.replace(' ', '')
     names = {
-        1: legacy, 2: sub, 3: '1.900;' + ps, 4: full, 5: 'Version 1.900',
+        1: legacy, 2: sub, 3: '1.910;' + ps, 4: full, 5: 'Version 1.910',
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
         16: FAMILY, 17: face, 21: FAMILY, 22: face,
     }
@@ -387,7 +469,7 @@ def rename(font, style, italic):
     for record in table.names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    font['head'].fontRevision = 1.9
+    font['head'].fontRevision = 1.91
     font['head'].macStyle &= ~64  # normal width within this family
     font['OS/2'].usWidthClass = 5
     return ps

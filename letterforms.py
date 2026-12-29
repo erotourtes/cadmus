@@ -296,7 +296,65 @@ def letterforms(font, weight, italic, slant):
         box(p, l, low + bar, r, top - bar, radius - stem + 5, True)
         if letter == 'zero':
             dot = 58 + 3 * level
-            box(p, 300-dot, 368-dot, 300+dot, 368+dot, dot)
+            box(p, 300-dot, 368-dot, 300+dot, 368+dot, dot/2)
+        forms[letter] = path.glyph()
+
+    # Q uses the same bowl as O, with a descending stroke that starts
+    # outside the counter. Split the lower-right quadratic at the join.
+    path, p = begin()
+    radius = 184
+    t = .68
+    qx = z - radius*t*t
+    qy = low + radius*(1-t)**2
+    tail = qx + 101
+    foot = tail - stem*1.2
+    p.moveTo((x + radius, low))
+    p.qCurveTo((x, low), (x, low + radius))
+    p.lineTo((x, 740 - radius))
+    p.qCurveTo((x, 740), (x + radius, 740))
+    p.lineTo((z - radius, 740))
+    p.qCurveTo((z, 740), (z, 740 - radius))
+    p.lineTo((z, low + radius))
+    p.qCurveTo((z, low + radius*(1-t)), (qx, qy))
+    p.lineTo((tail - 14, -116))
+    p.qCurveTo((tail, -138), (tail - 22, -138))
+    p.lineTo((foot + 20, -138))
+    p.qCurveTo((foot, -138), (foot - 12, -120))
+    p.lineTo((foot - 89, low))
+    p.closePath()
+    box(p, l, low + bar, r, 740 - bar, radius - stem + 5, True)
+    forms['Q'] = path.glyph()
+
+    # Build both halves of the S from the same stroke, rotating the second
+    # half about the letter's center before applying the italic slant.
+    for letter, top in (('S', 740), ('s', high)):
+        path, p = begin()
+        mid = (top + low) / 2
+        outer = x if letter == 'S' else x + 10
+        inner = outer + stem
+        turn = 173 if letter == 'S' else 141
+        pitch = .32 if letter == 'S' else .18
+        arm = 87 if letter == 'S' else 75
+        rise = bar * hypot(1, pitch) / 2
+        end = top - turn + (7 if letter == 'S' else 25)
+        for half in range(2):
+            pen = TransformPen(p, (-1, 0, 0, -1, 600, 2*mid)) if half else p
+            start = (300 - arm, mid + arm*pitch - rise)
+            if not half:
+                pen.moveTo(start)
+            else:
+                pen.lineTo(start)
+            pen.qCurveTo((outer, mid + (300-outer)*pitch - rise), (outer, top - turn))
+            pen.qCurveTo((outer, top), (outer + turn, top))
+            pen.lineTo((600 - outer - turn, top))
+            pen.qCurveTo((600 - outer, top), (600 - outer, end))
+            cap(pen, 600 - outer, 600 - inner, end, -1)
+            pen.qCurveTo((600 - inner, top - bar), (600 - outer - turn, top - bar))
+            pen.lineTo((outer + turn, top - bar))
+            pen.qCurveTo((inner, top - bar), (inner, top - turn))
+            pen.qCurveTo((inner, mid + (300-inner)*pitch + rise),
+                         (300 - 56, mid + 56*pitch + rise))
+        p.closePath()
         forms[letter] = path.glyph()
 
     for letter in 'cCe':

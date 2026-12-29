@@ -60,11 +60,33 @@ def check_punctuation(font, path):
     assert glyf[cmap[ord('~')]].yMin + glyf[cmap[ord('~')]].yMax == 680
     assert contours(shape(font, path, '~=')[0]) == parts('~')
 
-    operators = '== === != !=='
-    for char, name in zip(operators, shape(font, path, operators)):
-        if char == '=':
-            # Joined bars use the same rounded-rectangle construction as '='.
-            assert [len(loop) for loop in contours(name)] == [12, 12], (path, name)
+    for operator, bars in [('==', 2), ('===', 3), ('!=', 2), ('!==', 3)]:
+        for char, name in zip(operator, shape(font, path, operator)):
+            if char == '=':
+                assert [len(loop) for loop in contours(name)] == [12] * bars, (path, name)
+
+    for char in '=-':
+        base = cmap[ord(char)]
+        for length in (1, 2, 3, 4, 5, 8, 32):
+            word = char * length
+            names = shape(font, path, word)
+            assert shape(font, path, word, False) == [base] * length
+            if length not in (2, 3):
+                assert names == [base] * length, (path, word, names)
+                continue
+            # At the math axis, consecutive equality bars overlap, while the
+            # extended hyphens leave a smaller gap than two ordinary hyphens.
+            for a, b in zip(names, names[1:]):
+                gap = 600 + glyf[b].xMin - glyf[a].xMax
+                if char == '=':
+                    assert gap < 0, (path, word, gap)
+                else:
+                    assert 0 < gap < 600 + glyf[base].xMin - glyf[base].xMax
+
+    assert parts('0')[:2] == parts('O')
+    assert len(parts('0')[-1]) == len(dot)
+    assert glyf[cmap[ord('Q')]].yMin < -100
+    assert len({tuple(parts(c)[0]) for c in '$5Ss'}) == 4
 
 
 def check(path):
