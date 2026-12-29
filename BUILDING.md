@@ -4,7 +4,7 @@ For prebuilt fonts, see the [installation instructions](README.md#install). Run 
 
 ## Prerequisites
 
-- Python 3.12 with `venv` and `pip`, as used in CI.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) to manage Python and the build dependencies.
 - HarfBuzz's `hb-shape` on your path. On Ubuntu, install `libharfbuzz-bin`.
 - [PkgTTC-Iosevka-33.3.1.zip](https://github.com/be5invis/Iosevka/releases/download/v33.3.1/PkgTTC-Iosevka-33.3.1.zip). The build uses face indices and internal glyph names specific to this version.
 
@@ -12,15 +12,17 @@ Extract `Iosevka-Regular.ttc`, `Iosevka-Medium.ttc`, `Iosevka-SemiBold.ttc` and 
 
 ## Build and test
 
+The first `uv run` finds or installs Python 3.12 from `.python-version`, creates `.venv` and installs the dependencies in `uv.lock`. The same commands run in GitHub Actions.
+
 ```sh
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
 source_dir="$HOME/.local/share/fonts/PkgTTC-Iosevka-33.3.1"
-.venv/bin/python build.py --source "$source_dir"
-.venv/bin/python check_arrows.py
-.venv/bin/python build_webfonts.py --source "$source_dir"
-.venv/bin/python check_site.py
+uv run --locked build.py --source "$source_dir"
+uv run --locked check_arrows.py
+uv run --locked build_webfonts.py --source "$source_dir"
+uv run --locked check_site.py
 ```
+
+When changing dependencies, update `pyproject.toml`, run `uv lock` and commit both files. The `--locked` flag prevents builds from silently changing the lockfile.
 
 The desktop build writes eight TrueType files to `fonts/`. For a quick preview, add `--weight Regular` to the `build.py` command to build just Regular and Italic. Use `--output` to change the destination. The full checks expect all eight styles in `fonts/`.
 

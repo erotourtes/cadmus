@@ -8,7 +8,7 @@ Cadmus is a monospaced programming font based on [Iosevka Term Extended](https:/
 
 ## Install
 
-If you have repository access, open **Actions → Build Cadmus** on GitHub. Select the latest successful run on `main` and download `Cadmus.zip` under **Artifacts**.
+Sign in to GitHub and open [Build Cadmus](https://github.com/erotourtes/cadmus/actions/workflows/build.yml?query=branch%3Amain). Select the latest successful run on `main` and download `Cadmus.zip` under **Artifacts**.
 
 Extract the ZIP and install the eight `.ttf` files in `fonts/`. Restart your editor and select **Cadmus**. To compare fonts offline, open `docs/index.html` from the extracted folder.
 
