@@ -10,6 +10,8 @@ Printable ASCII occupies 600 units in a 1,000-unit em. At 16 px, each cell is 9.
 
 The character count above each sample estimates how many cells fit across the full browser window, excluding editor gutters and sidebars from the calculation. Hover over the count or focus it to see the cell width and the capacity of that pane.
 
+Cadmus places the top of the underline 165 units below the baseline. The 50-unit stroke leaves space beneath underscores in names such as `read_file`. The **Operators** sample uses the font's underline and strikethrough settings. Some editors choose their own line positions.
+
 ## Letters and numbers
 
 The **Alphabet** and **Numbers** samples put similar shapes next to one another.

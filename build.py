@@ -1,5 +1,6 @@
 """Build Cadmus from the Iosevka 33.3.1 weight collections."""
 import argparse
+import tomllib
 from math import hypot
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from punctuation import punctuation
 from symbols import equalities, symbols
 
 ROOT = Path(__file__).resolve().parent
+VERSION = tomllib.loads((ROOT / 'pyproject.toml').read_text())['project']['version']
 SOURCE = Path.home() / ".local/share/fonts/PkgTTC-Iosevka-33.3.1"
 FAMILY = "Cadmus"
 WEIGHTS = {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
@@ -443,6 +445,9 @@ def operator_runs(font, weight, italic):
 
 
 def customize(font, weight, italic, corners):
+    # Align the bottom of the underline with the descent, clear of underscores.
+    post = font['post']
+    post.underlinePosition = font['hhea'].descent + post.underlineThickness
     glyf = font['glyf']
     metrics = font['hmtx']
     variants = {
@@ -519,7 +524,7 @@ def rename(font, style, italic):
     full = FAMILY + ' ' + face
     ps = FAMILY + '-' + face.replace(' ', '')
     names = {
-        1: legacy, 2: sub, 3: '1.991;' + ps, 4: full, 5: 'Version 1.991',
+        1: legacy, 2: sub, 3: VERSION + ';' + ps, 4: full, 5: 'Version ' + VERSION,
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
         16: FAMILY, 17: face, 21: FAMILY, 22: face,
     }
@@ -527,7 +532,7 @@ def rename(font, style, italic):
     for record in table.names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    font['head'].fontRevision = 1.991
+    font['head'].fontRevision = float(VERSION)
     font['head'].macStyle &= ~64  # normal width within this family
     font['OS/2'].usWidthClass = 5
     return ps

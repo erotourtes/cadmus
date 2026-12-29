@@ -69,6 +69,8 @@ h2 { margin: 0 0 18px; justify-content: space-between; gap: 6px; flex-wrap: wrap
   background: repeating-linear-gradient(to right, transparent 0 calc(1ch - 1px), var(--rule) calc(1ch - 1px) 1ch);
 }
 pre { margin: 0; font-size: var(--size); line-height: 1.52; tab-size: 4; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #9eafa3 transparent }
+pre u, pre s { text-decoration-thickness: from-font }
+pre u { text-underline-position: from-font }
 .keyword { color: #a3412e }
 .fn { color: #116952 }
 .num { color: #5e4d98 }

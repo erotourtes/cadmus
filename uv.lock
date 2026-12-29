@@ -42,7 +42,7 @@ wheels = [
 
 [[package]]
 name = "cadmus"
-version = "1.991"
+version = "1.992"
 source = { virtual = "." }
 dependencies = [
     { name = "brotli" },

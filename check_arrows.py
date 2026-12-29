@@ -234,6 +234,10 @@ def check_punctuation(font, path):
 
 def check(path):
     with TTFont(path) as font:
+        post = font['post']
+        assert (post.underlinePosition, post.underlineThickness) == (-165, 50), path
+        assert post.underlinePosition - post.underlineThickness == font['hhea'].descent, path
+        assert (font['OS/2'].yStrikeoutPosition, font['OS/2'].yStrikeoutSize) == (265, 51), path
         check_latin(font, path)
         check_cyrillic(font, path)
         check_punctuation(font, path)
