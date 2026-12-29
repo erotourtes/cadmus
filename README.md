@@ -35,6 +35,8 @@ Set `editor.fontLigatures` to `false` for separate operator characters. In other
 
 ## Design
 
+Version 1.7 rounds the outer tips of code arrows and brings the two bars of `=>`, `==>` and `<=>` closer together. The same treatment applies to left-facing arrows, extended arrows and the horizontal Unicode arrows listed below. The diagonal ends stay flat. Comparisons such as `>` and `>=` retain their shapes.
+
 Version 1.6 gives `2` a straight diagonal, `3` flat horizontal strokes and `5` a squared lower curve. The new `6` and `9` share a rounded rectangular bowl, and `8` has a slightly larger lower loop. The footed `1`, open `4` and `7` have flatter stroke ends. The dotted `0` and the 600-unit pitch are unchanged.
 
 Version 1.5 introduces a single-storey `a`, square bowls with rounded corners, and taller stems on `b d h k l`. The capitals, digits, brackets and punctuation have softer stroke ends. The cell width, `@`, comparisons and arrows retain their 1.4 designs.

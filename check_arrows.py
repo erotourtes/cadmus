@@ -33,9 +33,15 @@ def check(path):
             assert -3 <= glyph.yMin <= 0 and 735 <= glyph.yMax <= 740, (path, name)
             assert font['hmtx'][name] == (600, glyph.xMin), (path, name)
 
-        right = outline(shape(font, path, '=>')[-1])
-        left = outline(shape(font, path, '<-')[0])
-        assert len(left) == len(right) == 6 and left != right
+        def curve_controls(name):
+            flags = glyf[name].getCoordinates(glyf)[2]
+            return sum(not (flag & 1) for flag in flags)
+
+        right_name = shape(font, path, '=>')[-1]
+        left_name = shape(font, path, '<-')[0]
+        right, left = outline(right_name), outline(left_name)
+        assert curve_controls(right_name) == curve_controls(left_name) == 2
+        assert len(left) == len(right) == 9 and left != right
         assert outline(cmap[ord('>')]) != right
         assert outline(cmap[ord('<')]) != left
         cases = {}
@@ -60,13 +66,21 @@ def check(path):
             names = shaped[index:index + len(word)]
             for pos, head in expected.items():
                 assert outline(names[pos]) == head, (path, word, names)
+            for char, name in zip(word, names):
+                if char == '=':
+                    # Check each segment, including extensions and double tips.
+                    levels = sorted({y for _, y in outline(name)})
+                    assert len(levels) == 4, (path, word, levels)
+                    centers = (sum(levels[:2]) / 2, sum(levels[2:]) / 2)
+                    assert centers == (243, 437), (path, word, centers)
             index += len(word) + 1
         assert shape(font, path, text, False) == [cmap[ord(c)] for c in text]
         for name in shape(font, path, '<= >= << >> == === <<= >>= <<=='):
             assert outline(name) not in (left, right)
-        for c in '⇔⟺':
+        for c in '←→↔⇐⇒⇔⟵⟶⟷⟸⟹⟺':
             glyph = glyf[cmap[ord(c)]]
-            assert glyph.numberOfContours == 2 and glyph.yMin > 0
+            assert curve_controls(cmap[ord(c)]) == (4 if c in '↔⇔⟷⟺' else 2)
+            assert glyph.numberOfContours == (2 if c in '⇔⟺' else 1) and glyph.yMin > 0
         print(f'{path.name} passed digit checks and {len(cases)} arrow cases')
 
 

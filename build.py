@@ -1,5 +1,6 @@
 """Build Cadmus from the Iosevka 33.3.1 weight collections."""
 import argparse
+from math import hypot
 from pathlib import Path
 
 from fontTools.otlLib.builder import (
@@ -156,16 +157,32 @@ def arrows(font, weight, italic):
     tip = 600 - inset
     thickness = round(2 * half * 1.28)
     inner = tip - thickness
+    bar_offset = 97  # Distance from the arrow axis to each double shaft.
+    slope = 0.8  # Horizontal travel per vertical unit of the chevron.
 
     # These are the internal names of the 33.3.1 arrow components. Other
     # glyphs in the same range construct equality tests and bit shifts.
     def part(number, join=''):
         return f'.g{number + (26 if italic else 0)}' + ('.join-' + join if join else '')
 
-    def polygon(p, points):
+    def contour(p, points, tips=(), stem=half):
+        """Round only the outer apex, keeping the inside corner and ends flat."""
         p.moveTo(points[0])
-        for xy in points[1:]:
-            p.lineTo(xy)
+        for i, point in enumerate(points[1:], 1):
+            if point not in tips:
+                p.lineTo(point)
+                continue
+            # Two tangent quadratics, mirrored for a left-facing head.
+            x, y = point
+            direction = 1 if points[i-1][1] > y else -1
+            radius = direction * stem * 1.35
+            norm = hypot(1, slope)
+            dy = radius * slope / norm
+            dx = radius * (norm - 1)
+            control = dy - dx / slope
+            p.lineTo((x - slope * dy, y + dy))
+            p.qCurveTo((x - dx, y + control), (x - dx, y - control),
+                       (x - slope * dy, y - dy))
         p.closePath()
 
     def chevron(left, shift=0):
@@ -175,7 +192,8 @@ def arrows(font, weight, italic):
                   (tip - 236, 635), (tip, 340), (tip - 236, 45)]
         if left:
             points = [(600 - x, y) for x, y in reversed(points)]
-        polygon(p, [(x + shift, y) for x, y in points])
+        apex = (inset if left else tip) + shift
+        contour(p, [(x + shift, y) for x, y in points], [(apex, 340)])
         return path.glyph()
 
     # Straight and wavy arrows share single heads. The double-line heads
@@ -190,18 +208,18 @@ def arrows(font, weight, italic):
     # slope inside each arrowhead and overlap adjacent pieces by 16 units.
     def bars(start, stop, shift):
         def span(y):
-            reach = inner + 16 - abs(y - 340) * 0.8
+            reach = inner + 16 - abs(y - 340) * slope
             x = -reach if start is None else start
             z = 600 + reach + shift if stop is None else stop
             return x, z
 
         path = TTGlyphPen(None)
         p = slant(path, italic)
-        for center in (220, 460):
+        for center in (340 - bar_offset, 340 + bar_offset):
             lo, hi = center - half, center + half
             a, b = span(lo)
             c, d = span(hi)
-            polygon(p, [(a, lo), (c, hi), (d, hi), (b, lo)])
+            contour(p, [(a, lo), (c, hi), (d, hi), (b, lo)])
         return path.glyph()
 
     # None denotes an end that meets a chevron. Preserve the specialized
@@ -252,16 +270,16 @@ def arrows(font, weight, italic):
     for symbols, width in [('←→↔⇐⇒⇔', 600), ('⟵⟶⟷⟸⟹⟺', 1200)]:
         compact = width == 600
         height = 210 if compact else 295
-        depth = height * 0.8
+        depth = height * slope
         edge = 12 if compact else inset
         stem = round(half * 0.80) if compact else half
-        gap = 82 if compact else 120
+        gap = 66 if compact else bar_offset
         def side(headed, outer):
             if not headed:
                 return [(edge, -outer), (edge, outer)]
             base = edge + depth
             root = base + round(stem * 2.56)
-            join = root - (height - outer) * 0.8
+            join = root - (height - outer) * slope
             return [(join, -outer), (root, -height), (base, -height),
                     (edge, 0), (base, height), (root, height), (join, outer)]
 
@@ -276,9 +294,9 @@ def arrows(font, weight, italic):
                 # The white space runs out through the tail on one-way arrows.
                 inside = edge + round(stem * 2.56)
                 h = gap - stem
-                bend = inside + h * 0.8
+                bend = inside + h * slope
                 if left_head and right_head:
-                    polygon(p, [(inside, 0), (bend, -h), (width-bend, -h),
+                    contour(p, [(inside, 0), (bend, -h), (width-bend, -h),
                                 (width-inside, 0), (width-bend, h), (bend, h)])
                 else:
                     slot = [(width-edge, h), (bend, h), (inside, 0),
@@ -287,7 +305,7 @@ def arrows(font, weight, italic):
                         slot = [(width-x, -y) for x, y in slot]
                     tail = -1 if left_head else 1
                     coords[tail:tail] = slot
-            polygon(p, coords)
+            contour(p, coords, [(edge, 0), (width - edge, 0)], stem)
             glyphs[cmap[ord(char)]] = path.glyph()
     return glyphs
 
@@ -352,7 +370,7 @@ def rename(font, style, italic):
     full = FAMILY + ' ' + face
     ps = FAMILY + '-' + face.replace(' ', '')
     names = {
-        1: legacy, 2: sub, 3: '1.600;' + ps, 4: full, 5: 'Version 1.600',
+        1: legacy, 2: sub, 3: '1.700;' + ps, 4: full, 5: 'Version 1.700',
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
         16: FAMILY, 17: face, 21: FAMILY, 22: face,
     }
@@ -360,7 +378,7 @@ def rename(font, style, italic):
     for record in table.names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    font['head'].fontRevision = 1.6
+    font['head'].fontRevision = 1.7
     font['head'].macStyle &= ~64  # normal width within this family
     font['OS/2'].usWidthClass = 5
     return ps
