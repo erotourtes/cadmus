@@ -356,10 +356,12 @@ def operator_runs(font, weight, italic):
     def triple(name, x, z):
         return bars(name, x, z, centers, stroke)
 
-    eq_l = triple('equal.tripleL', inset, 600 + radius)
-    eq_m = triple('equal.tripleM', -radius, 600 + radius)
-    eq_r = triple('equal.tripleR', -radius, 600 - inset)
-    neq = triple('equal.tripleNot', inset - 600, 600 + radius)
+    # Kitty uses Iosevka's join suffixes to render overlapping cells together.
+    # The first glyph joins to the right, the last to the left.
+    eq_l = triple('equal.triple.join-r', inset, 600 + radius)
+    eq_m = triple('equal.triple.join-m', -radius, 600 + radius)
+    eq_r = triple('equal.triple.join-l', -radius, 600 - inset)
+    neq = triple('equal.tripleNot.join-m', inset - 600, 600 + radius)
 
     # Keep the slash centered over the joined bars, with the same projection
     # above and below them for != and !==. The slash occupies the first cell.
@@ -371,7 +373,7 @@ def operator_runs(font, weight, italic):
         return install(name, path)
 
     double_slash = strike('equal.doubleSlash', 600, 316 + 5 * level)
-    triple_slash = strike('equal.tripleSlash', 900, 418 + 5 * level)
+    triple_slash = strike('equal.tripleSlash.join-r', 900, 418 + 5 * level)
 
     # Refresh the glyph IDs cached before the new outlines were added.
     font.setGlyphOrder(glyf.glyphOrder)

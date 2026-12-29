@@ -98,7 +98,10 @@ def programming_ligatures(font, weight, italic, slant, rule):
     colon = '.g18048' if italic else '.g18032'
     colons = ['.g19042', '.g19118'] if italic else ['.g19024', '.g19096']
     rule(['equal', colon, 'equal'], ['equal', dots('colon.between', 300), 'equal'])
-    rule([colon, 'equal'], [dots('colon.assign', 254), bars('equal.assign', -146, 400)])
-    rule(['equal', colon], [bars('equal.reverseAssign', 200, 746), dots('colon.reverseAssign', 346)])
-    rule(colons + ['equal'], [dots('colon.defineL', 310), dots('colon.defineR', 74),
-                              bars('equal.define', -315, 345)])
+    # Mark the bars that reach into a neighboring cell as part of the same
+    # ligature so Kitty doesn't shrink them to fit an individual cell.
+    rule([colon, 'equal'], [dots('colon.assign.join-r', 254), bars('equal.assign.join-l', -146, 400)])
+    rule(['equal', colon], [bars('equal.reverseAssign.join-r', 200, 746),
+                            dots('colon.reverseAssign.join-l', 346)])
+    rule(colons + ['equal'], [dots('colon.define.join-r', 310), dots('colon.define.join-m', 74),
+                              bars('equal.define.join-l', -315, 345)])

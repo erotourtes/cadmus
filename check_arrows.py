@@ -232,8 +232,20 @@ def check_punctuation(font, path):
     assert shape(font, path, sample) == [cmap[ord(c)] for c in sample], path
 
 
-def check(path):
+def check_kitty_joins(font, path):
+    # Kitty groups Iosevka-style ligatures by their glyph name suffixes.
+    # Independent cells can clip or rescale the overhanging bars.
+    for word in ('==', '===', '!==', ':=', '=:', '::='):
+        names = shape(font, path, word)
+        joins = 'rml' if len(word) == 3 else 'rl'
+        assert all(name.endswith('.join-' + direction)
+                   for name, direction in zip(names, joins, strict=True)), (path, word, names)
+
+
+def check(path, *, desktop=True):
     with TTFont(path) as font:
+        if desktop:
+            check_kitty_joins(font, path)
         post = font['post']
         assert (post.underlinePosition, post.underlineThickness) == (-165, 50), path
         assert post.underlinePosition - post.underlineThickness == font['hhea'].descent, path

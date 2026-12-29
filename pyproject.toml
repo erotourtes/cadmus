@@ -1,6 +1,6 @@
 [project]
 name = "cadmus"
-version = "1.992"
+version = "1.993"
 requires-python = ">=3.12"
 dependencies = [
     "brotli==1.1.0",

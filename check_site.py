@@ -41,7 +41,8 @@ def verify(tmp):
                     path = tmp / f'{family}-{style}.ttf'
                     font.flavor = None
                     font.save(path)
-                    check(path)
+                    # The web subsets omit PostScript glyph names.
+                    check(path, desktop=False)
     for license_name in ('Hack.md', 'JetBrainsMono.txt', 'Iosevka-Cadmus.md'):
         assert (DOCS / 'licenses' / license_name).is_file()
     assert (DOCS / 'licenses/Iosevka-Cadmus.md').read_bytes() == (ROOT / 'LICENSE.md').read_bytes()
