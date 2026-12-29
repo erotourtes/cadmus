@@ -6,7 +6,7 @@ Open [docs/index.html](docs/index.html) in a browser to compare Cadmus with Iose
 
 Each heading estimates how many single-width characters fit across the full browser viewport. Hover over the count or focus it to see the cell width and the capacity of that comparison pane. The estimate excludes editor gutters and sidebars. Select **Alphabet** for a close look at the shapes of `a d o c`.
 
-The complete [docs](docs/) folder is a standalone static site. Serve it directly or use the `/docs` folder on `main` as a GitHub Pages source. The comparison uses the original width of Iosevka. Cadmus and Iosevka use web subsets for the sample text, Latin, Greek, Cyrillic and selected symbols. Characters outside the available glyphs use browser fallback.
+The [docs](docs/) folder is a standalone static site. Serve it directly or [publish it with GitHub Pages](#github-pages). The comparison uses the original width of Iosevka. Cadmus and Iosevka use web subsets for the sample text, Latin, Greek, Cyrillic and selected symbols. Characters outside the available glyphs use browser fallback.
 
 ## Install on Linux
 
@@ -50,7 +50,11 @@ The custom `@` uses a squared outline, an open tail and a single-storey bowl. Th
 - `Cadmus.zip` contains the eight installable fonts, license, instructions and offline comparison.
 - `cadmus-comparison` contains just the static site for hosting.
 
-The workflow has read-only repository access. Publishing the site is separate.
+## GitHub Pages
+
+In the repository's [Settings → Pages](https://github.com/erotourtes/cadmus/settings/pages), set **Build and deployment → Source** to **GitHub Actions**. Push to `main` or run **Actions → Build Cadmus → Run workflow** on `main` to publish the comparison at [erotourtes.github.io/cadmus/](https://erotourtes.github.io/cadmus/).
+
+After the build and tests pass, the deploy job publishes only the generated `docs/` folder. Only this job has Pages and identity token write permissions. Pull requests and other branches run the build without deploying.
 
 ## Rebuild
 
