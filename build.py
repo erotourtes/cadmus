@@ -330,12 +330,19 @@ def operator_runs(font, weight, italic):
             box(p, x, y - stroke/2, z, y + stroke/2, radius)
         return install(name, path)
 
-    # Short hyphen runs have a smaller gap but retain one dash per keystroke.
-    width = glyf['hyphen'].yMax - glyf['hyphen'].yMin
-    gap = 40 - level
-    dash_l = bars('hyphen.runL', inset, 600 - gap, [340], width)
-    dash_m = bars('hyphen.runM', gap, 600 - gap, [340], width)
-    dash_r = bars('hyphen.runR', gap, 600 - inset, [340], width)
+    def short_run(base):
+        glyph = glyf[base]
+        center = (glyph.yMin + glyph.yMax) / 2
+        width = glyph.yMax - glyph.yMin
+        gap = 40 - level
+        return (
+            bars(base + '.runL', inset, 600 - gap, [center], width),
+            bars(base + '.runM', gap, 600 - gap, [center], width),
+            bars(base + '.runR', gap, 600 - inset, [center], width),
+        )
+
+    dash_l, dash_m, dash_r = short_run('hyphen')
+    under_l, under_m, under_r = short_run('underscore')
 
     # Overlap the three parts just enough to hide the interior rounded ends.
     stroke = (68, 76, 82, 88)[level]
@@ -394,6 +401,15 @@ def operator_runs(font, weight, italic):
         rule([left, middle, right], triple_parts)
 
     rule(['hyphen', 'hyphen'], [dash_l, dash_r])
+
+    # Iosevka joins three or more underscores as L M... R. Match the exact
+    # triple first, then separate every segment left over from longer runs.
+    rule(['underscore'] * 2, [under_l, under_r])
+    joined = [part(n, 'l') for n in (26871, 26872, 26873)]
+    rule(joined, [under_l, under_m, under_r])
+    for segment in joined:
+        rule([segment], ['underscore'])
+
     # The source uses distinct strike glyphs for each run length. Restore
     # the literal four-character prefix so the extension rule above can
     # separate every further '='. Arrow glyphs have their own sequences.

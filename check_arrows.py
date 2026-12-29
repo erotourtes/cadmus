@@ -1,5 +1,6 @@
 """Check punctuation, digits and arrow ligatures with HarfBuzz and FontTools."""
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -82,7 +83,7 @@ def check_punctuation(font, path):
         if length >= 3:
             assert shape(font, path, word) == plain, (path, word)
 
-    for char in '=-':
+    for char in '=-_':
         base = cmap[ord(char)]
         for length in (1, 2, 3, 4, 5, 8, 32):
             word = char * length
@@ -91,14 +92,19 @@ def check_punctuation(font, path):
             if length not in (2, 3):
                 assert names == [base] * length, (path, word, names)
                 continue
-            # At the math axis, consecutive equality bars overlap, while the
-            # extended hyphens leave a smaller gap than two ordinary hyphens.
+            # Equality bars overlap. Hyphens and underscores keep a narrow gap.
             for a, b in zip(names, names[1:]):
                 gap = 600 + glyf[b].xMin - glyf[a].xMax
                 if char == '=':
                     assert gap < 0, (path, word, gap)
                 else:
                     assert 0 < gap < 600 + glyf[base].xMin - glyf[base].xMax
+                    assert (glyf[a].yMin, glyf[a].yMax) == (glyf[base].yMin, glyf[base].yMax)
+
+    sample = 'snake_case __init__ a___b x____y'
+    names = shape(font, path, sample)
+    for run in re.finditer('_+', sample):
+        assert names[run.start():run.end()] == shape(font, path, run.group()), (path, sample)
 
     assert parts('0')[:2] == parts('O')
     assert len(parts('0')[-1]) == len(dot)
