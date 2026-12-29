@@ -35,7 +35,7 @@ def check_punctuation(font, path):
         assert abs(glyph.yMax - 823) <= 3 and abs(glyph.yMin + 143) <= 3, (path, char)
 
     # Contextual substitutions can move punctuation but must keep its shape.
-    sample = '?? ?. ?: !! :: ;; ... * ** *= /* */'
+    sample = '?? ?. ?: !! :: ;; ... * ** *= /* */ % %= %%'
     assert shape(font, path, sample, False) == [cmap[ord(c)] for c in sample]
     for char, name in zip(sample, shape(font, path, sample)):
         if char in ' =/':
@@ -55,6 +55,10 @@ def check_punctuation(font, path):
         tittle = parts(char)[-1]
         assert len(tittle) == len(dot) and min(y for _, y in tittle) > 520
     assert len(parts('&')) == 3 and len(parts('$')) == 1
+    percent = parts('%')
+    assert len(percent) == 5  # Two loops with counters and a single slash.
+    slash_y = [y for _, y in percent[-1]]
+    assert (min(slash_y), max(slash_y)) == (0, 736)
     dollar = glyf[cmap[ord('$')]]
     assert dollar.yMax > 800 and dollar.yMin < -90
     assert glyf[cmap[ord('~')]].yMin + glyf[cmap[ord('~')]].yMax == 680

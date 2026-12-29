@@ -1,5 +1,6 @@
 """Cadmus programming symbols, including the joined equality operators."""
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.transformPen import TransformPen
 
 from letterforms import box
 
@@ -131,6 +132,23 @@ def tilde(p, level):
     p.closePath()
 
 
+def percent(p, level, italic):
+    weight = level / 3
+    x = 46 - 5 * weight
+    z = x + 232 + 8 * weight
+    y = 740 - (289 + 6 * weight)
+    stem, bar = 60 + 17 * weight, 57 + 16 * weight
+    # Rotate the upper loop around the figure center to draw its counterpart.
+    for loop in (p, TransformPen(p, (-1, 0, 0, -1, 600, 736))):
+        box(loop, x, y, z, 740, 101)
+        box(loop, x + stem, y + bar, z - stem, 740 - bar, 106 - stem, True)
+
+    slope = .455 if italic else .51
+    slash = TransformPen(p, (1, 0, slope, 1, 300, 368))
+    half = 36 + 10 * weight
+    box(slash, -half, -368, half, 368, 23 + 5 * weight)
+
+
 def symbols(font, weight, italic, slant):
     level = (weight - 400) // 100
     forms = {}
@@ -138,6 +156,10 @@ def symbols(font, weight, italic, slant):
         path = TTGlyphPen(None)
         draw(slant(path, italic), level)
         forms[name] = path.glyph()
+
+    path = TTGlyphPen(None)
+    percent(slant(path, italic), level, italic)
+    forms['percent'] = path.glyph()
 
     # Retain Iosevka's dot placement and the offsets of the i/j composites.
     dot = font['glyf']['dotaccent']
