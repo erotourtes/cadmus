@@ -1,0 +1,387 @@
+"""Build Latch Mono from the Iosevka 33.3.1 weight collections."""
+import argparse
+from pathlib import Path
+
+from fontTools.otlLib.builder import (
+    ChainContextSubstBuilder, ChainContextualRule, SingleSubstBuilder,
+)
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+ROOT = Path(__file__).resolve().parent
+SOURCE = Path.home() / ".local/share/fonts/PkgTTC-Iosevka-33.3.1"
+FAMILY = "Latch Mono"
+WEIGHTS = {"Regular": 400, "Medium": 500, "SemiBold": 600, "Bold": 700}
+# Term Extended uses a 600-unit pitch with single-cell symbols and code ligatures.
+FACES = {False: 4, True: 15}
+
+
+def slant(pen, italic):
+    # Match the source brackets' 160-unit shift across 966 units of height.
+    k = 160 / 966 if italic else 0
+    return TransformPen(pen, (1, 0, k, 1, -340 * k, 0))
+
+
+def at_sign(weight, italic):
+    """Flat shoulders, a single-storey bowl, and a short open return."""
+    path = TTGlyphPen(None)
+    p = slant(path, italic)
+    step = (weight - 400) / 100
+    # Keep more white space in the bowl than a linear weight increase allows.
+    stem = 74 + 8 * step
+    bar = 72 + 8 * step
+    left = 37 - step * 3 + (17 if italic else 0)
+    right = 600 - left
+    top, bottom = 770, -90
+    inner = right - stem
+    bowl = 224 - 2 * step
+    high, low = 533 + 3 * step, 124 - 3 * step
+    tail = 394 + 2 * step
+
+    p.moveTo((tail, bottom))
+    p.lineTo((left + 144, bottom))
+    p.qCurveTo((left + 47, bottom), (left, bottom + 52), (left, bottom + 161))
+    p.lineTo((left, top - 161))
+    p.qCurveTo((left, top - 52), (left + 47, top), (left + 144, top))
+    p.lineTo((right - 130, top))
+    p.qCurveTo((right - 39, top), (right, top - 45), (right, top - 151))
+    p.lineTo((right, low))
+    p.lineTo((inner + 22, low))
+    p.lineTo((inner + 6, low + 42))
+    p.qCurveTo((inner - 15, low), (inner - 79, low))
+    p.lineTo((bowl + 129, low))
+    p.qCurveTo((bowl + 38, low), (bowl, low + 50), (bowl, low + 163))
+    p.lineTo((bowl, high - 163))
+    p.qCurveTo((bowl, high - 50), (bowl + 38, high), (bowl + 129, high))
+    p.lineTo((inner - 82, high))
+    p.qCurveTo((inner - 27, high), (inner, high - 44))
+    p.lineTo((inner, top - bar - 79))
+    p.qCurveTo((inner, top - bar - 19), (inner - 15, top - bar), (inner - 65, top - bar))
+    p.lineTo((left + stem + 83, top - bar))
+    p.qCurveTo((left + stem + 21, top - bar), (left + stem, top - bar - 24),
+               (left + stem, top - bar - 94))
+    p.lineTo((left + stem, bottom + bar + 94))
+    p.qCurveTo((left + stem, bottom + bar + 24), (left + stem + 21, bottom + bar),
+               (left + stem + 83, bottom + bar))
+    p.lineTo((tail, bottom + bar))
+    p.closePath()
+
+    # Counter, wound in the opposite direction.
+    x, y = bowl + stem, low + bar
+    z = high - bar
+    r = min(74, (inner - x) * 0.45)
+    p.moveTo((x + r, y))
+    p.lineTo((inner - r, y))
+    p.qCurveTo((inner - 18, y), (inner, y + 23), (inner, y + 92))
+    p.lineTo((inner, z - 92))
+    p.qCurveTo((inner, z - 23), (inner - 18, z), (inner - r, z))
+    p.lineTo((x + r, z))
+    p.qCurveTo((x + 18, z), (x, z - 23), (x, z - 92))
+    p.lineTo((x, y + 92))
+    p.qCurveTo((x, y + 23), (x + 18, y), (x + r, y))
+    p.closePath()
+    return path.glyph()
+
+
+def bracket(corners, right, italic):
+    """Keep the original terminals, adding a shallow bend at the spine."""
+    path = TTGlyphPen(None)
+    p = slant(path, italic)
+    if right:  # rotate by 180 degrees about the center of the cell
+        p = TransformPen(p, (-1, 0, 0, -1, 600, 680))
+    (x, b), (_, t), (end, _), (_, hi), (inside, _), (_, lo) = corners[:6]
+    radius = inside - x + 24
+    p.moveTo((end, b))
+    p.lineTo((x + radius, b))
+    p.qCurveTo((x, b), (x, b + radius))
+    p.lineTo((x, t - radius))
+    p.qCurveTo((x, t), (x + radius, t))
+    p.lineTo((end, t))
+    p.lineTo((end, hi))
+    p.lineTo((inside + 29, hi))
+    p.qCurveTo((inside, hi), (inside, hi - 29))
+    p.lineTo((inside, lo + 29))
+    p.qCurveTo((inside, lo), (inside + 29, lo))
+    p.lineTo((end, lo))
+    p.closePath()
+    return path.glyph()
+
+
+def comparisons(glyf, weight, italic):
+    """Redraw the default <= and >= pairs around the two-cell midpoint."""
+    # Iosevka 33.3.1 uses different internal names in the italic collections.
+    first = 23773 if italic else 23747
+    less_bar = f'.g{first + 6}.join-l'
+    # Other variants share the horizontal bar. Detach them before tilting it.
+    for alias in (f'.g{first + 2}', f'.g{first + 3}.join-l'):
+        assert glyf[alias].getComponentNames(glyf) == [less_bar]
+        glyf[alias] = glyf[less_bar]
+
+    def polygon(points, origin, mirror):
+        path = TTGlyphPen(None)
+        p = slant(TransformPen(path, (1, 0, 0, 1, origin, 0)), italic)
+        if mirror:
+            points = [(-x, y) for x, y in reversed(points)]
+        p.moveTo(points[0])
+        for pt in points[1:]:
+            p.lineTo(pt)
+        p.closePath()
+        return path.glyph()
+
+    # The angle sits on the first cell and the parallel bar on the second.
+    # Both are centered over the boundary, leaving 295 units on either side.
+    stroke = 80 + (weight - 400) // 10
+    half_tip = stroke // 2 + 5
+    angle = [(-305, 150), (-305, 150 + stroke), (225, 425),
+             (-305, 700 - stroke), (-305, 700), (305, 425 + half_tip),
+             (305, 425 - half_tip)]
+    bar = [(-305, -75), (-305, -75 + stroke),
+           (305, 155 + stroke), (305, 155)]
+    return {
+        f'.g{first}.join-r': polygon(angle, 600, True),
+        f'.g{first + 1}.join-r': polygon(angle, 600, False),
+        less_bar: polygon(bar, 0, True),
+        f'.g{first + 7}': polygon(bar, 0, False),
+    }
+
+
+def arrows(font, weight, italic):
+    """Use one chevron for all lengths of Iosevka's horizontal code arrows."""
+    level = (weight - 400) // 100
+    half = (35, 40, 43, 46)[level]
+    inset = (88, 85, 83, 81)[level]
+    tip = 600 - inset
+    thickness = round(2 * half * 1.28)
+    inner = tip - thickness
+
+    # These are the internal names of the 33.3.1 arrow components. Other
+    # glyphs in the same range construct equality tests and bit shifts.
+    def part(number, join=''):
+        return f'.g{number + (26 if italic else 0)}' + ('.join-' + join if join else '')
+
+    def polygon(p, points):
+        p.moveTo(points[0])
+        for xy in points[1:]:
+            p.lineTo(xy)
+        p.closePath()
+
+    def chevron(left, shift=0):
+        path = TTGlyphPen(None)
+        p = slant(path, italic)
+        points = [(inner - 236, 45), (inner, 340), (inner - 236, 635),
+                  (tip - 236, 635), (tip, 340), (tip - 236, 45)]
+        if left:
+            points = [(600 - x, y) for x, y in reversed(points)]
+        polygon(p, [(x + shift, y) for x, y in points])
+        return path.glyph()
+
+    # Straight and wavy arrows share single heads. The double-line heads
+    # also have shifted composites for repeated tips such as ==>>.
+    glyphs = {
+        part(26817): chevron(False), part(26833): chevron(True),
+        part(26824, 'r'): chevron(False, 160), part(26840, 'l'): chevron(True, -160),
+        part(26811): chevron(False), part(26808): chevron(True),
+    }
+
+    # Shaft coordinates are relative to the cell being drawn. Follow the
+    # slope inside each arrowhead and overlap adjacent pieces by 16 units.
+    def bars(start, stop, shift):
+        def span(y):
+            reach = inner + 16 - abs(y - 340) * 0.8
+            x = -reach if start is None else start
+            z = 600 + reach + shift if stop is None else stop
+            return x, z
+
+        path = TTGlyphPen(None)
+        p = slant(path, italic)
+        for center in (220, 460):
+            lo, hi = center - half, center + half
+            a, b = span(lo)
+            c, d = span(hi)
+            polygon(p, [(a, lo), (c, hi), (d, hi), (b, lo)])
+        return path.glyph()
+
+    # None denotes an end that meets a chevron. Preserve the specialized
+    # bearings for extensions, two-way arrows and a vertical bar at the tail.
+    for number, join, start, stop in (
+        (25963, 'r', inset, None), (25987, 'r', inset, 600 + inset + 16),
+        (26063, 'l', None, tip), (26315, 'l', -inset - 16, tip),
+        (26071, 'm', None, None), (26091, 'm', None, 608),
+        (26287, 'm', -8, None), (26343, 'm', -inset - 16, 608),
+        (26179, 'm', -184, None), (26203, 'm', -184, 600 + inset + 16),
+        (26079, 'm', None, 784), (26331, 'm', -inset - 16, 784),
+        (25967, 'r', inset, None), (26183, 'm', -184, None),
+        (26291, 'm', -8, None),
+    ):
+        # The first tip in =>> is displaced towards the second tip.
+        shift = 160 if number in (25967, 26183, 26291) else 0
+        glyphs[part(number, join)] = bars(start, stop, shift)
+
+    # In ->> and <<- the outer character is still a plain comparison sign.
+    # Substitute it only next to an arrow, leaving >>, <<, >= and <= alone.
+    gsub = font['GSUB'].table
+    lookups = gsub.LookupList.Lookup
+    swap = SingleSubstBuilder(font, None)
+    swap.mapping = {'greater': part(26817), 'less': part(26833)}
+    swap.lookup_index = len(lookups)
+    lookups.append(swap.build())
+    context = ChainContextSubstBuilder(font, None)
+    right = [part(26817), part(26824, 'r'), part(26813, 'l'), part(26812, 'm')]
+    left = [part(26833), part(26840, 'l'), part(26810, 'r'), part(26809, 'm')]
+    # Tail chevrons in >=>, <-< and their longer forms.
+    right_tails = [part(n, 'r') for n in (25567, 25571, 25591, 25963, 25967, 25987, 26760, 26761, 26763)]
+    left_tails = [part(n, 'l') for n in (25667, 25703, 25919, 26063, 26315, 26746, 26754, 26770)]
+    context.rules = [
+        ChainContextualRule([right], [['greater']], [], [[swap]]),
+        ChainContextualRule([], [['less']], [left], [[swap]]),
+        ChainContextualRule([], [['greater']], [right_tails], [[swap]]),
+        ChainContextualRule([left_tails], [['less']], [], [[swap]]),
+    ]
+    lookups.append(context.build())
+    gsub.LookupList.LookupCount = len(lookups)
+    calt = next(r.Feature for r in gsub.FeatureList.FeatureRecord if r.FeatureTag == 'calt')
+    calt.LookupListIndex.append(len(lookups) - 1)
+    calt.LookupCount = len(calt.LookupListIndex)
+
+    # Fit the same angle and flat terminals into the one- and two-cell
+    # Unicode arrows, keeping the sidebearings clear even in italic.
+    cmap = font.getBestCmap()
+    for symbols, width in [('←→↔⇐⇒⇔', 600), ('⟵⟶⟷⟸⟹⟺', 1200)]:
+        compact = width == 600
+        height = 210 if compact else 295
+        depth = height * 0.8
+        edge = 12 if compact else inset
+        stem = round(half * 0.80) if compact else half
+        gap = 82 if compact else 120
+        def side(headed, outer):
+            if not headed:
+                return [(edge, -outer), (edge, outer)]
+            base = edge + depth
+            root = base + round(stem * 2.56)
+            join = root - (height - outer) * 0.8
+            return [(join, -outer), (root, -height), (base, -height),
+                    (edge, 0), (base, height), (root, height), (join, outer)]
+
+        for i, char in enumerate(symbols):
+            double = i >= 3
+            outer = gap + stem if double else stem
+            left_head, right_head = i % 3 != 1, i % 3 != 0
+            path = TTGlyphPen(None)
+            p = TransformPen(slant(path, italic), (1, 0, 0, 1, 0, 340))
+            coords = side(left_head, outer) + [(width-x, -y) for x, y in side(right_head, outer)]
+            if double:
+                # The white space runs out through the tail on one-way arrows.
+                inside = edge + round(stem * 2.56)
+                h = gap - stem
+                bend = inside + h * 0.8
+                if left_head and right_head:
+                    polygon(p, [(inside, 0), (bend, -h), (width-bend, -h),
+                                (width-inside, 0), (width-bend, h), (bend, h)])
+                else:
+                    slot = [(width-edge, h), (bend, h), (inside, 0),
+                            (bend, -h), (width-edge, -h)]
+                    if right_head:
+                        slot = [(width-x, -y) for x, y in slot]
+                    tail = -1 if left_head else 1
+                    coords[tail:tail] = slot
+            polygon(p, coords)
+            glyphs[cmap[ord(char)]] = path.glyph()
+    return glyphs
+
+
+def customize(font, weight, italic, corners):
+    glyf = font['glyf']
+    metrics = font['hmtx']
+    variants = {
+        'zero': 'zero.cv10-6', 'one': 'one.cv01-3', 'four': 'four.cv04-7',
+        'Q': 'Q.cv26-5', 'l': 'l.cv47-10', 't': 't.cv54-8',
+    }
+    if not italic:
+        variants.update(f='f.cv41-12', g='g.cv42-8', y='y.cv59-4')
+    for base, alt in variants.items():
+        assert metrics[alt][0] == metrics[base][0] == 600
+        glyf[base] = glyf[alt]
+        metrics[base] = metrics[alt]
+    replacements = {
+        'at': at_sign(weight, italic),
+        'bracketleft': bracket(corners, False, italic),
+        'bracketright': bracket(corners, True, italic),
+        **comparisons(glyf, weight, italic),
+        **arrows(font, weight, italic),
+    }
+    for name, glyph in replacements.items():
+        glyph.recalcBounds(glyf)
+        glyf[name] = glyph
+        metrics[name] = (metrics[name][0], glyph.xMin)
+    # Recompute bearings for dependent composites such as accented letters.
+    changed = set(variants) | set(replacements)
+    composites = {}
+    for name in font.getGlyphOrder():
+        glyph = glyf[name]
+        if glyph.isComposite():
+            composites[name] = glyph.getComponentNames(glyf)
+        elif glyph.numberOfContours > 0 and glyph.flags[0] & 0x40:
+            # A repeated first point flag in the TTC duplicates OVERLAP_SIMPLE.
+            # OpenType Sanitizer permits that flag only on the first point.
+            for i in range(1, len(glyph.flags)):
+                if not glyph.flags[i] & 0x40:
+                    break
+                glyph.flags[i] &= ~0x40
+    while changed:
+        changed = {n for n, parts in composites.items() if changed.intersection(parts)}
+        for name in changed:
+            glyph = glyf[name]
+            glyph.recalcBounds(glyf)
+            metrics[name] = (metrics[name][0], glyph.xMin)
+
+
+def rename(font, style, italic):
+    sub = 'Italic' if italic else 'Regular'
+    legacy = FAMILY
+    if style == 'Bold':
+        sub = 'Bold Italic' if italic else 'Bold'
+    elif style != 'Regular':
+        legacy += ' ' + style
+    face = sub if legacy == FAMILY else style + (' Italic' if italic else '')
+    full = FAMILY + ' ' + face
+    ps = 'LatchMono-' + face.replace(' ', '')
+    names = {
+        1: legacy, 2: sub, 3: '1.400;' + ps, 4: full, 5: 'Version 1.400',
+        6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
+        16: FAMILY, 17: face, 21: FAMILY, 22: face,
+    }
+    table = font['name']
+    for record in table.names:
+        if record.nameID in names:
+            record.string = names[record.nameID].encode(record.getEncoding())
+    font['head'].fontRevision = 1.4
+    font['head'].macStyle &= ~64  # normal width within this family
+    font['OS/2'].usWidthClass = 5
+    return ps
+
+
+def build(source, output, style):
+    file = source / f'Iosevka-{style}.ttc'
+    for italic, index in FACES.items():
+        with TTFont(file, fontNumber=index, recalcTimestamp=False) as font:
+            assert font['name'].getDebugName(5) == 'Version 33.3.1'
+            assert font['name'].getDebugName(16) == 'Iosevka Term'
+            assert font['OS/2'].usWeightClass == WEIGHTS[style]
+            if not italic:
+                corners = font['glyf']['bracketleft'].getCoordinates(font['glyf'])[0]
+            customize(font, WEIGHTS[style], italic, corners)
+            path = output / (rename(font, style, italic) + '.ttf')
+            font.save(path)
+            print(path, flush=True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', type=Path, default=SOURCE)
+    parser.add_argument('--output', type=Path, default=ROOT / 'fonts')
+    parser.add_argument('--weight', choices=WEIGHTS, action='append')
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=True)
+    for style in args.weight or WEIGHTS:
+        build(args.source, args.output, style)

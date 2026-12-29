@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+fonts/
+LatchMono-*.zip
+dist/
+upstream/

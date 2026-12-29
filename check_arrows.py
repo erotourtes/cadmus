@@ -1,0 +1,68 @@
+"""Check the arrow ligatures with HarfBuzz and FontTools after building."""
+import json
+import subprocess
+from pathlib import Path
+
+from fontTools.ttLib import TTFont
+
+
+def shape(path, text, enabled=True):
+    data = subprocess.check_output([
+        'hb-shape', str(path), '--text=' + text, '--output-format=json',
+        '--features=calt=' + str(int(enabled)),
+    ])
+    glyphs = json.loads(data)
+    assert len(glyphs) == len(text) and all(g['ax'] == 600 for g in glyphs), text
+    return [g['g'] for g in glyphs]
+
+
+def check(path):
+    with TTFont(path) as font:
+        glyf = font['glyf']
+        cmap = font.getBestCmap()
+
+        def outline(name):
+            return tuple(glyf[name].getCoordinates(glyf)[0])
+
+        right = outline(shape(path, '=>')[-1])
+        left = outline(shape(path, '<-')[0])
+        assert len(left) == len(right) == 6 and left != right
+        assert outline(cmap[ord('>')]) != right
+        assert outline(cmap[ord('<')]) != left
+        cases = {}
+        for bar in '-=~':
+            for n in range(1, 9):
+                shaft = bar * n
+                cases[shaft + '>'] = {-1: right}
+                cases['<' + shaft + '>'] = {0: left, -1: right}
+                cases['|' + shaft + '>'] = {-1: right}
+                cases[shaft + '>>'] = {-1: right}
+                cases['>' + shaft + '>'] = {0: right, -1: right}
+                if shaft != '=':  # <= is a comparison
+                    cases['<' + shaft] = {0: left}
+                    if bar != '=':  # << followed by equals signs stays a shift
+                        cases['<<' + shaft] = {0: left}
+                    cases['<' + shaft + '<'] = {0: left, -1: left}
+
+        text = ' '.join(cases)
+        shaped = shape(path, text)
+        index = 0
+        for word, expected in cases.items():
+            names = shaped[index:index + len(word)]
+            for pos, head in expected.items():
+                assert outline(names[pos]) == head, (path, word, names)
+            index += len(word) + 1
+        assert shape(path, text, False) == [cmap[ord(c)] for c in text]
+        for name in shape(path, '<= >= << >> == === <<= >>= <<=='):
+            assert outline(name) not in (left, right)
+        for c in '⇔⟺':
+            glyph = glyf[cmap[ord(c)]]
+            assert glyph.numberOfContours == 2 and glyph.yMin > 0
+        print(f'{path.name} passed {len(cases)} arrow cases')
+
+
+if __name__ == '__main__':
+    files = sorted((Path(__file__).parent / 'fonts').glob('LatchMono-*.ttf'))
+    assert len(files) == 8
+    for file in files:
+        check(file)
