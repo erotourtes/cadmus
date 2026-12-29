@@ -33,7 +33,13 @@ def check_latin(font, path):
 
     sample = '«Grüße» ‹élève› „Straße“ ẞ São Łódź Øresund ő ę ĥ'
     assert shape(font, path, sample) == [cmap[ord(c)] for c in sample], path
-    for char in 'ĺḱǩĥȟḧ':
+    assert glyf[cmap[ord('f')]].yMax == glyf[cmap[ord('h')]].yMax == 805
+    # The middle stroke of ß has a horizontal run along both edges.
+    points, _, flags = glyf[cmap[ord('ß')]].getCoordinates(glyf)
+    edges = [y for i, ((x, y), (u, v)) in enumerate(zip(points, points[1:]))
+             if flags[i] & flags[i+1] & 1 and 330 < y < 440 and y == v and abs(x - u) >= 50]
+    assert len(edges) == 2 and max(edges) - min(edges) >= 72, path
+    for char in 'ĺḱǩĥȟḧḟ':
         base = unicodedata.normalize('NFD', char)[0]
         # Italic k includes a second contour inside its loop.
         contours = glyf[cmap[ord(base)]].numberOfContours

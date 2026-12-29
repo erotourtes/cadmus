@@ -18,9 +18,11 @@ def sharp_s(p, level, capital):
     right = 523 + 3 * level
     inside = right - stem
     top = 735 if capital else 805
-    mid = 361
+    mid = 361 if capital else 386
     end = l + 82 - 3 * level
-    joint = right - 130 - 1.12 * stem if capital else end + 11
+    joint = right - 130 - 1.12 * stem if capital else end
+    radius = bar/2 if capital else bar/3
+    shoulder = 210 if capital else 228
     p.moveTo((x, stem/2))
     p.lineTo((x, top - 179))
     p.qCurveTo((x, top), (x + 176, top))
@@ -30,12 +32,13 @@ def sharp_s(p, level, capital):
         p.qCurveTo((right, top), (right, top - 36))
         p.lineTo((right, top - bar))
         p.lineTo((right - 130, mid + bar/2))
+        p.qCurveTo((right, 362), (right, shoulder))
     else:
         p.lineTo((right - 202, top))
         p.qCurveTo((right - 29, top), (right - 29, top - 179))
-        p.lineTo((right - 29, 552))
-        p.qCurveTo((right - 29, 446), (right - 128, mid + bar/2))
-    p.qCurveTo((right, 362), (right, 210))
+        p.lineTo((right - 29, 530))
+        p.qCurveTo((right - 29, mid + 37), (right - 106, mid + 4))
+        p.qCurveTo((right, mid - 32), (right, shoulder))
     p.lineTo((right, 177))
     p.qCurveTo((right, 0), (right - 178, 0))
     p.lineTo((end + bar/2, 0))
@@ -43,16 +46,20 @@ def sharp_s(p, level, capital):
     p.qCurveTo((end, bar), (end + bar/2, bar))
     p.lineTo((right - 178, bar))
     p.qCurveTo((inside, bar), (inside, 177))
-    p.lineTo((inside, 210))
-    p.qCurveTo((inside, mid - bar/2), (right - 175, mid - bar/2))
-    p.lineTo((joint + bar/2, mid - bar/2))
-    p.qCurveTo((joint, mid - bar/2), (joint, mid))
+    p.lineTo((inside, shoulder))
+    turn = 175 if capital else 167
+    p.qCurveTo((inside, mid - bar/2), (right - turn, mid - bar/2))
+    p.lineTo((joint + radius, mid - bar/2))
+    p.qCurveTo((joint, mid - bar/2), (joint, mid - bar/2 + radius))
     if capital:
         p.lineTo((joint, mid + bar/2))
         p.lineTo((right - stem, top - bar))
     else:
-        p.qCurveTo((joint, mid + bar/2), (joint + bar/2, mid + bar/2))
-        p.qCurveTo((inside - 29, mid + bar/2), (inside - 29, 552))
+        # A horizontal return on both sides keeps the middle stroke level.
+        p.lineTo((joint, mid + bar/2 - radius))
+        p.qCurveTo((joint, mid + bar/2), (joint + radius, mid + bar/2))
+        p.lineTo((right - 184, mid + bar/2))
+        p.qCurveTo((inside - 29, mid + bar/2), (inside - 29, 530))
         p.lineTo((inside - 29, top - 179))
         p.qCurveTo((inside - 29, top - bar), (right - 202, top - bar))
     p.lineTo((x + 176, top - bar))

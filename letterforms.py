@@ -1,4 +1,5 @@
 """Cadmus's square bowls, long ascenders and rounded stroke ends."""
+from copy import deepcopy
 from math import hypot
 
 from fontTools.pens.reverseContourPen import ReverseContourPen
@@ -534,10 +535,13 @@ def letterforms(font, weight, italic, slant):
     for name in names + ['dotlessi', 'uni0237']:
         if name not in forms:
             forms[name] = soften(font['glyf'][name], stem/2)
-    for name in ('k', 'l'):
-        # Match the tall stems of b, d and h without moving the arms or foot.
+    # Keep the original f under accents and inside derived symbols.
+    forms['f.short'] = deepcopy(forms['f'])
+    for name in ('f', 'k', 'l'):
+        # Lift the entire hook of f, keeping its crossbar at the x-height.
+        cutoff = 520 if name == 'f' else 600
         coords = forms[name].coordinates
         for i, (px, py) in enumerate(coords):
-            if py > 600:
+            if py > cutoff:
                 coords[i] = px + (12 if italic else 0), py + asc - 735
     return forms

@@ -35,6 +35,8 @@ Set `editor.fontLigatures` to `false` for separate operator characters. In other
 
 ## Design
 
+Version 1.96 gives `ß` a level middle stroke with softly squared corners. The hook of `f` now reaches the height of `h` and `l`, while `ḟ` keeps a shorter hook to leave room for the dot.
+
 Version 1.95 redraws `ß` and `ẞ`, gives umlauts the squared dots of `i`, and pairs `« »` and `‹ ›` with Cadmus's angular operators. The strokes in `Łł` and `Øø` follow the Cadmus base letters. Accents on tall stems such as `ĺ` and `ĥ` have extra clearance. Select **Languages** for samples in 13 languages or try your own text under **Custom**.
 
 The Cadmus web fonts now include more Latin letters, phonetic symbols, modifier letters and currency signs from the desktop family. Precomposed accents such as `é` and their equivalent base letters with combining marks occupy one cell.

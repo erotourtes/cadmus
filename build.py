@@ -442,6 +442,7 @@ def customize(font, weight, italic, corners):
         glyf[base] = glyf[alt]
         metrics[base] = metrics[alt]
     letters = letterforms(font, weight, italic, slant)
+    metrics['f.short'] = metrics['f']
     replacements = {
         **letters,
         **latin(font, letters, weight, italic, slant),
@@ -465,10 +466,12 @@ def customize(font, weight, italic, corners):
     for name in font.getGlyphOrder():
         glyph = glyf[name]
         if glyph.isComposite():
-            # These offsets were designed for Iosevka's raised asterisk.
+            # Preserve the component heights the original offsets assume.
             for component in glyph.components:
                 if component.glyphName == 'asterisk':
                     component.glyphName = 'asterisk.VSAB-1'
+                elif component.glyphName == 'f':
+                    component.glyphName = 'f.short'
             composites[name] = glyph.getComponentNames(glyf)
         elif glyph.numberOfContours > 0 and glyph.flags[0] & 0x40:
             # A repeated first point flag in the TTC duplicates OVERLAP_SIMPLE.
@@ -498,7 +501,7 @@ def rename(font, style, italic):
     full = FAMILY + ' ' + face
     ps = FAMILY + '-' + face.replace(' ', '')
     names = {
-        1: legacy, 2: sub, 3: '1.950;' + ps, 4: full, 5: 'Version 1.950',
+        1: legacy, 2: sub, 3: '1.960;' + ps, 4: full, 5: 'Version 1.960',
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
         16: FAMILY, 17: face, 21: FAMILY, 22: face,
     }
@@ -506,7 +509,7 @@ def rename(font, style, italic):
     for record in table.names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    font['head'].fontRevision = 1.95
+    font['head'].fontRevision = 1.96
     font['head'].macStyle &= ~64  # normal width within this family
     font['OS/2'].usWidthClass = 5
     return ps
