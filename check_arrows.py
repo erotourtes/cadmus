@@ -61,9 +61,22 @@ def check_punctuation(font, path):
     assert contours(shape(font, path, '~=')[0]) == parts('~')
 
     for operator, bars in [('==', 2), ('===', 3), ('!=', 2), ('!==', 3)]:
-        for char, name in zip(operator, shape(font, path, operator)):
+        names = shape(font, path, operator)
+        for char, name in zip(operator, names):
             if char == '=':
                 assert [len(loop) for loop in contours(name)] == [12] * bars, (path, name)
+        if operator.startswith('!'):
+            slash, lines = glyf[names[0]], glyf[names[1]]
+            assert slash.xMin + slash.xMax == len(operator) * 600
+            assert slash.yMin + slash.yMax == 680
+            assert 160 <= slash.yMax - lines.yMax <= 200
+
+    for length in (1, 2, 3, 4, 5, 8, 32):
+        word = '!' + '=' * length
+        plain = [cmap[ord(c)] for c in word]
+        assert shape(font, path, word, False) == plain
+        if length >= 3:
+            assert shape(font, path, word) == plain, (path, word)
 
     for char in '=-':
         base = cmap[ord(char)]

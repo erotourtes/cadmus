@@ -323,16 +323,19 @@ def operator_runs(font, weight, italic):
     lookups = gsub.LookupList.Lookup
     context = ChainContextSubstBuilder(font, None)
 
-    def bars(name, x, z, centers, stroke):
-        path = TTGlyphPen(None)
-        p = slant(path, italic)
-        for y in centers:
-            box(p, x, y - stroke/2, z, y + stroke/2, radius)
+    def install(name, path):
         glyph = path.glyph()
         glyph.recalcBounds(glyf)
         glyf[name] = glyph
         metrics[name] = (600, glyph.xMin)
         return name
+
+    def bars(name, x, z, centers, stroke):
+        path = TTGlyphPen(None)
+        p = slant(path, italic)
+        for y in centers:
+            box(p, x, y - stroke/2, z, y + stroke/2, radius)
+        return install(name, path)
 
     # Short hyphen runs have a smaller gap but retain one dash per keystroke.
     width = glyf['hyphen'].yMax - glyf['hyphen'].yMin
@@ -344,6 +347,7 @@ def operator_runs(font, weight, italic):
     # Overlap the three parts just enough to hide the interior rounded ends.
     stroke = (68, 76, 82, 88)[level]
     centers = (340 - 205, 340, 340 + 205)
+
     def triple(name, x, z):
         return bars(name, x, z, centers, stroke)
 
@@ -351,7 +355,20 @@ def operator_runs(font, weight, italic):
     eq_m = triple('equal.tripleM', -radius, 600 + radius)
     eq_r = triple('equal.tripleR', -radius, 600 - inset)
     neq = triple('equal.tripleNot', inset - 600, 600 + radius)
-    # Refresh the glyph IDs cached before the seven new outlines were added.
+
+    # Keep the slash centered over the joined bars, with the same projection
+    # above and below them for != and !==. The slash occupies the first cell.
+    def strike(name, center, reach):
+        path = TTGlyphPen(None)
+        p = TransformPen(slant(path, italic), (1, 0, .4, 1, center, 340))
+        half = 39 + 5 * level
+        box(p, -half, -reach, half, reach, radius)
+        return install(name, path)
+
+    double_slash = strike('equal.doubleSlash', 600, 316 + 5 * level)
+    triple_slash = strike('equal.tripleSlash', 900, 418 + 5 * level)
+
+    # Refresh the glyph IDs cached before the new outlines were added.
     font.setGlyphOrder(glyf.glyphOrder)
 
     def part(number, join):
@@ -384,8 +401,16 @@ def operator_runs(font, weight, italic):
         rule([left, middle, right], triple_parts)
 
     rule(['hyphen', 'hyphen'], [dash_l, dash_r])
-    rule([part(26018, 'm'), part(26278, 'l')], [neq, eq_r],
-         prefix=[f'.g{26970 + (26 if italic else 0)}'])
+    # The source uses distinct strike glyphs for each run length. Restore
+    # the literal four-character prefix so the extension rule above can
+    # separate every further '='. Arrow glyphs have their own sequences.
+    offset = 26 if italic else 0
+    end = part(26278, 'l')
+    not_equal = part(26018, 'm')
+    rule([f'.g{26929 + offset}'], [double_slash])
+    rule([f'.g{26970 + offset}', not_equal, end], [triple_slash, neq, eq_r])
+    rule([f'.g{27011 + offset}', not_equal, part(26306, 'm'), end],
+         ['exclam', 'equal', 'equal', 'equal'])
     lookups.append(context.build())
     gsub.LookupList.LookupCount = len(lookups)
     calt = next(r.Feature for r in gsub.FeatureList.FeatureRecord if r.FeatureTag == 'calt')
