@@ -18,7 +18,7 @@ body { margin: auto; max-width: 1330px; padding: 0 clamp(20px,5vw,72px) 2rem }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 header, #samples, .settings, .styles, label, h2 { display: flex; align-items: center }
 header { padding: 24px 0; justify-content: space-between; gap: 16px; flex-wrap: wrap }
-#samples { gap: clamp(14px,2.1vw,32px) }
+#samples { gap: clamp(14px,2.1vw,32px); flex-wrap: wrap }
 .settings { gap: 22px }
 button, input, label { cursor: pointer }
 button {

@@ -1,6 +1,7 @@
 """Validate the static assets and run the ligature checks on Cadmus WOFF2s."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
 
 from fontTools.ttLib import TTFont
 
@@ -12,6 +13,10 @@ from check_arrows import check
 def verify(tmp):
     css = (DOCS / 'fonts.css').read_text()
     html = (DOCS / 'index.html').read_text()
+    assert 'data-sample="languages"' in html
+    sample = html.split('<template id="languages">')[1].split('</template>')[0]
+    languages = ElementTree.fromstring('<sample>' + sample + '</sample>')
+    characters = set(''.join(languages.itertext())) - {'\n'}
     for asset in ('fonts.css', 'style.css', 'compare.js'):
         assert asset in html and (DOCS / asset).is_file()
     for family in (FAMILY, 'Iosevka', 'JetBrainsMono', 'Hack'):
@@ -25,7 +30,10 @@ def verify(tmp):
                 assert name.replace(' ', '') == family, (asset, name)
                 assert font['OS/2'].usWeightClass == (700 if 'Bold' in style else 400)
                 assert bool(font['head'].macStyle & 2) == ('Italic' in style)
-                assert all(n in font.getBestCmap() for n in range(32, 127))
+                cmap = font.getBestCmap()
+                assert all(n in cmap for n in range(32, 127))
+                missing = {c for c in characters if ord(c) not in cmap}
+                assert not missing, (asset, missing)
                 if family == FAMILY:
                     # Decode first so hb-shape does not need built-in WOFF2 support.
                     path = tmp / f'{family}-{style}.ttf'

@@ -35,6 +35,10 @@ Set `editor.fontLigatures` to `false` for separate operator characters. In other
 
 ## Design
 
+Version 1.95 redraws `ß` and `ẞ`, gives umlauts the squared dots of `i`, and pairs `« »` and `‹ ›` with Cadmus's angular operators. The strokes in `Łł` and `Øø` follow the Cadmus base letters. Accents on tall stems such as `ĺ` and `ĥ` have extra clearance. Select **Languages** for samples in 13 languages or try your own text under **Custom**.
+
+The Cadmus web fonts now include more Latin letters, phonetic symbols, modifier letters and currency signs from the desktop family. Precomposed accents such as `é` and their equivalent base letters with combining marks occupy one cell.
+
 Version 1.94 gives `G` the short, rounded foot of `a` and `m` the rounded entry of `n`. The straight stems and flatter curves of `B` and `P` help distinguish them from the original undotted `8`. Compare `Ga`, `8BPR` and `nm` in **Alphabet**.
 
 Version 1.93 gives `%` two smaller loops and a continuous slash. With ligatures enabled, `__` and `___` use the same narrow gaps as `--` and `---`. A single underscore and runs of four or more keep their usual spacing. See **Operators** for `__init__` and **Numbers** for percentages.
@@ -88,7 +92,7 @@ source_dir="$HOME/.local/share/fonts/PkgTTC-Iosevka-33.3.1"
 
 Use `--weight Regular` for just the Regular and Italic pair. Use `--output` to write the fonts to another directory.
 
-The checks cover the eight desktop fonts, all sixteen website faces, and Cadmus's punctuation, arrowheads, cell widths, comparison and shift operators and rendering with contextual alternates disabled. Commit the regenerated WOFF2s after changing the design so the static comparison stays current.
+The checks cover the eight desktop fonts, all sixteen website faces, and Cadmus's accented letters, punctuation, arrowheads, cell widths, comparison and shift operators and rendering with contextual alternates disabled. They compare precomposed and decomposed Latin text and check every character in the Languages sample for coverage in all four families. Commit the regenerated WOFF2s after changing the design so the static comparison stays current.
 
 ## License
 

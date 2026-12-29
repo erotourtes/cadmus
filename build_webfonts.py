@@ -11,8 +11,8 @@ from build import FAMILY, ROOT, SOURCE
 DOCS = ROOT / 'docs'
 STYLES = ('Regular', 'Bold', 'Italic', 'BoldItalic')
 # Keep extended Latin, Greek, Cyrillic, punctuation and mathematical operators.
-RANGES = ('U+0020-024F,U+0300-052F,U+1E00-1EFF,U+2000-206F,U+20AC,'
-          'U+2190-22FF,U+27F5-27FA')
+RANGES = ('U+0020-052F,U+1E00-1EFF,U+2000-206F,U+20A0-20CF,'
+          'U+2190-22FF,U+27F5-27FA,U+2C60-2C7F,U+A720-A7FF')
 
 
 def write_subset(font, name, style):
