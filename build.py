@@ -9,6 +9,8 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
+from letterforms import letterforms, soften
+
 ROOT = Path(__file__).resolve().parent
 SOURCE = Path.home() / ".local/share/fonts/PkgTTC-Iosevka-33.3.1"
 FAMILY = "Cadmus"
@@ -304,9 +306,10 @@ def customize(font, weight, italic, corners):
         glyf[base] = glyf[alt]
         metrics[base] = metrics[alt]
     replacements = {
+        **letterforms(font, weight, italic, slant),
         'at': at_sign(weight, italic),
-        'bracketleft': bracket(corners, False, italic),
-        'bracketright': bracket(corners, True, italic),
+        'bracketleft': soften(bracket(corners, False, italic), 37),
+        'bracketright': soften(bracket(corners, True, italic), 37),
         **comparisons(glyf, weight, italic),
         **arrows(font, weight, italic),
     }
@@ -332,6 +335,8 @@ def customize(font, weight, italic, corners):
         changed = {n for n, parts in composites.items() if changed.intersection(parts)}
         for name in changed:
             glyph = glyf[name]
+            # Composite hint programs can reference the old point numbering.
+            glyph.removeHinting()
             glyph.recalcBounds(glyf)
             metrics[name] = (metrics[name][0], glyph.xMin)
 
@@ -347,7 +352,7 @@ def rename(font, style, italic):
     full = FAMILY + ' ' + face
     ps = FAMILY + '-' + face.replace(' ', '')
     names = {
-        1: legacy, 2: sub, 3: '1.400;' + ps, 4: full, 5: 'Version 1.400',
+        1: legacy, 2: sub, 3: '1.500;' + ps, 4: full, 5: 'Version 1.500',
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
         16: FAMILY, 17: face, 21: FAMILY, 22: face,
     }
@@ -355,7 +360,7 @@ def rename(font, style, italic):
     for record in table.names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    font['head'].fontRevision = 1.4
+    font['head'].fontRevision = 1.5
     font['head'].macStyle &= ~64  # normal width within this family
     font['OS/2'].usWidthClass = 5
     return ps

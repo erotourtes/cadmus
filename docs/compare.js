@@ -6,6 +6,45 @@ const custom = byId('custom');
 const size = byId('size');
 const set = (key, value) => root.style.setProperty('--' + key, value);
 
+// One ch is the advance of a zero. Measure many cells so layout rounding
+// doesn't lose a column when the viewport fits an exact number of cells.
+const probeCells = 1000;
+const rows = panes.map(pane => {
+  const capacity = document.createElement('span');
+  capacity.className = 'capacity';
+  capacity.tabIndex = 0;
+  const count = document.createElement('strong');
+  const width = document.createTextNode('');
+  capacity.append(count, width);
+  pane.parentElement.querySelector('h2').append(capacity);
+  const probe = document.createElement('span');
+  probe.className = 'probe';
+  probe.style.width = probeCells + 'ch';
+  pane.after(probe);
+  return {pane, capacity, count, width, probe};
+});
+
+function measure() {
+  const viewport = root.clientWidth;
+  for (const {pane, capacity, count, width, probe} of rows) {
+    const advance = probe.getBoundingClientRect().width / probeCells;
+    if (!advance) continue;
+    const columns = Math.floor(viewport / advance);
+    const local = Math.floor(pane.getBoundingClientRect().width / advance);
+    count.textContent = columns + ' chars';
+    width.textContent = ' at ' + viewport + ' px';
+    capacity.dataset.detail = advance.toFixed(2) + ' px per character · ' + local + ' in this pane';
+    capacity.setAttribute('aria-label', columns + ' characters across the window. ' + capacity.dataset.detail);
+  }
+}
+const observer = new ResizeObserver(measure);
+observer.observe(root);
+for (const {pane, probe} of rows) {
+  observer.observe(pane);
+  observer.observe(probe);
+}
+document.fonts.ready.then(measure);
+
 function show(sample) {
   for (const button of buttons) {
     button.setAttribute('aria-pressed', button.dataset.sample === sample);

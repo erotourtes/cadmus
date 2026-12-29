@@ -53,9 +53,21 @@ main { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
 section { border-top: 1px solid var(--rule); padding: 26px 0 34px; min-width: 0 }
 section:nth-child(odd) { padding-right: 4vw }
 section:nth-child(even) { padding-left: 4vw; border-left: 1px solid var(--rule) }
-h2 { margin: 0 0 16px; justify-content: space-between; font-size: 17px; font-weight: 600; letter-spacing: -.025em }
-h2::after, pre { font-family: var(--face), monospace; font-weight: var(--weight); font-style: var(--style); font-feature-settings: var(--features) }
-h2::after { content: '@'; color: var(--accent); font-size: 40px; line-height: 1.15 }
+h2 { margin: 0 0 18px; justify-content: space-between; gap: 6px; flex-wrap: wrap; font-size: 17px; font-weight: 600; letter-spacing: -.025em }
+.capacity { position: relative; font-size: 13px; font-weight: 450; letter-spacing: 0; color: var(--muted); font-variant-numeric: tabular-nums; cursor: help }
+.capacity strong { font-weight: 600; color: var(--accent) }
+.capacity:is(:hover, :focus)::after {
+  content: attr(data-detail); position: absolute; right: 0; top: calc(100% + 5px);
+  z-index: 1; background: var(--ink); color: var(--paper); padding: 6px 10px;
+  white-space: nowrap; border-radius: 5px; font-size: 12px;
+}
+.probe, pre { font-family: var(--face), monospace; font-weight: var(--weight); font-style: var(--style); font-feature-settings: var(--features) }
+.probe { visibility: hidden; position: fixed; right: 100%; top: 0; height: 1px; font-size: var(--size) }
+.detail {
+  display: block; width: max-content; margin-bottom: 14px; color: var(--accent);
+  font-size: 3em; line-height: 1.25; border: 1px dashed var(--rule);
+  background: repeating-linear-gradient(to right, transparent 0 calc(1ch - 1px), var(--rule) calc(1ch - 1px) 1ch);
+}
 pre { margin: 0; font-size: var(--size); line-height: 1.52; tab-size: 4; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #9eafa3 transparent }
 .keyword { color: #a3412e }
 .fn { color: #116952 }
@@ -70,7 +82,6 @@ pre { margin: 0; font-size: var(--size); line-height: 1.52; tab-size: 4; overflo
   main { display: block }
   section:nth-child(n) { padding: 16px 0 22px; border-left: 0 }
   h2 { margin-bottom: 10px }
-  h2::after { font-size: 32px }
 }
 @media (max-width: 550px) {
   body { padding-inline: 16px }
