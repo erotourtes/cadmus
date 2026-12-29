@@ -39,6 +39,15 @@ Version 1.1 gives `<=` and `>=` narrower ligatures with sloping lower bars inspi
 
 The custom `@` uses a squared outline, an open tail and a single-storey bowl. The stroke grows more slowly than the other letters across weights to preserve the inner opening. Both square brackets have curved corners and flat terminals. The dotted zero, footed one, open four, hooked lowercase L and several other letters use Iosevka's alternate outlines by default. Printable ASCII advances 600 units in a 1000-unit em. The source's combining marks, wide symbols and OpenType features are retained.
 
+## GitHub Actions
+
+[Build Cadmus](.github/workflows/build.yml) runs on pushes, pull requests and manual dispatch. It verifies the upstream archive's SHA-256 digest, builds the desktop and web fonts, and runs both test scripts. The run produces two downloadable artifacts.
+
+- `Cadmus.zip` contains the eight installable fonts, license, instructions and offline comparison.
+- `cadmus-comparison` contains just the static site for hosting.
+
+The workflow has read-only repository access. Publishing the site is separate.
+
 ## Rebuild
 
 Extract [PkgTTC-Iosevka-33.3.1.zip](https://github.com/be5invis/Iosevka/releases/download/v33.3.1/PkgTTC-Iosevka-33.3.1.zip) with `Iosevka-Regular.ttc`, `Iosevka-Medium.ttc`, `Iosevka-SemiBold.ttc` and `Iosevka-Bold.ttc` in the same folder. The script uses the face indices and glyph names from that version. Set `source_dir` below to that folder. Tests require HarfBuzz's `hb-shape` on your path.

@@ -1,0 +1,54 @@
+name: Build Cadmus
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libharfbuzz-bin
+          python -m pip install -r requirements.txt
+      - name: Fetch and verify Iosevka 33.3.1
+        run: |
+          curl -fL --retry 3 -o upstream.zip https://github.com/be5invis/Iosevka/releases/download/v33.3.1/PkgTTC-Iosevka-33.3.1.zip
+          echo "566c4a3ac0865636189ee9f367b2d9e41f7e064e8f4e90d7fec9ae98d34f0e5d  upstream.zip" | sha256sum --check
+          unzip -qj upstream.zip '*Iosevka-Regular.ttc' '*Iosevka-Medium.ttc' '*Iosevka-SemiBold.ttc' '*Iosevka-Bold.ttc' -d upstream
+      - name: Build and test all eight desktop fonts
+        run: |
+          python build.py --source upstream
+          python check_arrows.py
+      - name: Build and check the static comparison
+        run: |
+          python build_webfonts.py --source upstream
+          python check_site.py
+      - name: Package fonts with the offline comparison
+        run: zip -qr Cadmus.zip fonts docs LICENSE.md README.md
+      - name: Upload installable fonts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: Cadmus.zip
+          archive: false
+          if-no-files-found: error
+      - name: Upload standalone static site
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cadmus-comparison
+          path: docs/
+          if-no-files-found: error
