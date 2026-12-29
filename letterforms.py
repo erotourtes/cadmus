@@ -219,6 +219,7 @@ def numerals(begin, stem, bar, level):
 
 
 def letterforms(font, weight, italic, slant):
+    cmap = font.getBestCmap()
     level = (weight - 400) // 100
     stem = (76, 88, 98, 108)[level]
     bar = (72, 81, 89, 96)[level]
@@ -361,10 +362,10 @@ def letterforms(font, weight, italic, slant):
         p.closePath()
         forms[letter] = path.glyph()
 
-    for letter in 'cCGe':
-        path, p = begin()
-        top = 740 if letter in 'CG' else high
-        reach = {'C': 184, 'G': 180}.get(letter, 137)
+    for letter in 'cCGeЭэЄє':
+        path, p = begin(mirror=letter in 'Ээ')
+        top = 740 if letter.isupper() else high
+        reach = 180 if letter == 'G' else (184 if letter.isupper() else 137)
         p.moveTo((x + 160, low))
         p.qCurveTo((x, low), (x, 165))
         p.lineTo((x, top - 168))
@@ -381,6 +382,15 @@ def letterforms(font, weight, italic, slant):
             p.qCurveTo((r - 4, top - bar), (z - 165, top - bar))
             p.lineTo((x + 165, top - bar))
             p.qCurveTo((l, top - bar), (l, top - 168))
+        if letter in 'ЭэЄє':
+            # Mirror the complete bowl and middle bar before slanting.
+            axis = (top + low)/2
+            end = 381
+            p.lineTo((l, axis + bar/2))
+            p.lineTo((end - bar/2, axis + bar/2))
+            p.qCurveTo((end, axis + bar/2), (end, axis))
+            p.qCurveTo((end, axis - bar/2), (end - bar/2, axis - bar/2))
+            p.lineTo((l, axis - bar/2))
         p.lineTo((l, 165))
         p.qCurveTo((l, low + bar), (x + 165, low + bar))
         p.lineTo((z - 165, low + bar))
@@ -409,7 +419,7 @@ def letterforms(font, weight, italic, slant):
             p.lineTo((x + 165, top - bar))
             p.qCurveTo((l, top - bar), (l, 355))
             p.closePath()
-        forms[letter] = path.glyph()
+        forms[cmap[ord(letter)]] = path.glyph()
 
     def capital_bowl(letter):
         path, p = begin()
@@ -524,7 +534,6 @@ def letterforms(font, weight, italic, slant):
     p.closePath()
     forms['m'] = path.glyph()
 
-    cmap = font.getBestCmap()
     forms.update(numerals(begin, stem, bar, level))
     # Retain the existing silhouettes, matching the flatter ends of the digits.
     for digit in '147':

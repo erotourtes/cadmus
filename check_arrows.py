@@ -1,4 +1,4 @@
-"""Check Latin letters, punctuation, digits and arrows with HarfBuzz and FontTools."""
+"""Check Latin, Cyrillic, punctuation, digits and arrows with HarfBuzz and FontTools."""
 import json
 import re
 import subprocess
@@ -8,11 +8,11 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 
 
-def shape(font, path, text, enabled=True, *, decompose=False):
+def shape(font, path, text, enabled=True, *, decompose=False, language='und'):
     source = unicodedata.normalize('NFD', text) if decompose else text
     data = subprocess.check_output([
         'hb-shape', str(path), '--text=' + source, '--output-format=json',
-        '--features=calt=' + str(int(enabled)), '--no-glyph-names',
+        '--features=calt=' + str(int(enabled)), '--language=' + language, '--no-glyph-names',
     ])
     glyphs = json.loads(data)
     assert len(glyphs) == len(text) and all(g['ax'] == 600 for g in glyphs), text
@@ -48,6 +48,38 @@ def check_latin(font, path):
         stem = max(y for _, y in coords[:split])
         accent = min(y for _, y in coords[split:])
         assert accent - stem >= 45, (path, char)
+
+
+def check_cyrillic(font, path):
+    cmap, glyf = font.getBestCmap(), font['glyf']
+    letters = ''.join(chr(i) for i in range(0x0400, 0x0530) if chr(i).isalpha())
+    for char in letters:
+        name = cmap[ord(char)]
+        assert font['hmtx'][name][0] == 600 and glyf[name].numberOfContours, (path, char)
+    for code in range(0x0483, 0x0488):
+        assert font['hmtx'][cmap[code]][0] == 0, (path, hex(code))
+
+    for lang, word in [('ru', 'Ещё Йод'), ('uk', 'Їжак ґанок Єдність'), ('be', 'Воўк'),
+                       ('bg', 'Щъркелът'), ('sr', 'Љубав ђурђевак'), ('mk', 'Ѓорѓи враќа')]:
+        names = shape(font, path, word, language=lang)
+        assert names == shape(font, path, word, language=lang, decompose=True), (path, word)
+
+    # Check that locl survived subsetting, including the barred Serbian italics.
+    sample = 'бгдпт'
+    default = shape(font, path, sample, language='ru')
+    bulgarian = shape(font, path, sample, language='bg')
+    assert bulgarian[2] != default[2], path
+    for lang in ('sr', 'mk'):
+        local = shape(font, path, sample, language=lang)
+        assert local[0] != default[0], (path, lang)
+        if font['head'].macStyle & 2:
+            assert all(a != b for a, b in zip(local, default)), (path, lang)
+
+    for char, digit in [('б', '6'), ('З', '3')]:
+        letter = glyf[cmap[ord(char)]]
+        assert letter.getCoordinates(glyf)[0] != glyf[cmap[ord(digit)]].getCoordinates(glyf)[0]
+    for char in 'ФфЫы':
+        assert glyf[cmap[ord(char)]].numberOfContours == 3, (path, char)
 
 
 def check_punctuation(font, path):
@@ -158,6 +190,7 @@ def check_punctuation(font, path):
 def check(path):
     with TTFont(path) as font:
         check_latin(font, path)
+        check_cyrillic(font, path)
         check_punctuation(font, path)
         glyf = font['glyf']
         cmap = font.getBestCmap()
@@ -222,7 +255,7 @@ def check(path):
             glyph = glyf[cmap[ord(c)]]
             assert curve_controls(cmap[ord(c)]) == (4 if c in '↔⇔⟷⟺' else 2)
             assert glyph.numberOfContours == (2 if c in '⇔⟺' else 1) and glyph.yMin > 0
-        print(f'{path.name} passed Latin, punctuation, digits and {len(cases)} arrow cases')
+        print(f'{path.name} passed Latin, Cyrillic, punctuation, digits and {len(cases)} arrow cases')
 
 
 if __name__ == '__main__':

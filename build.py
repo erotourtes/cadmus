@@ -10,6 +10,7 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
+from cyrillic import cyrillic
 from latin import latin
 from letterforms import box, letterforms, soften
 from punctuation import punctuation
@@ -444,6 +445,7 @@ def customize(font, weight, italic, corners):
     letters = letterforms(font, weight, italic, slant)
     metrics['f.short'] = metrics['f']
     replacements = {
+        **cyrillic(font, weight, italic, slant),
         **letters,
         **latin(font, letters, weight, italic, slant),
         **punctuation(weight, italic, slant),
@@ -472,6 +474,9 @@ def customize(font, weight, italic, corners):
                     component.glyphName = 'asterisk.VSAB-1'
                 elif component.glyphName == 'f':
                     component.glyphName = 'f.short'
+                elif name == 'uni0403' and component.glyphName == 'uni0393':
+                    # Macedonian Ѓ uses the new Cyrillic Г under the acute.
+                    component.glyphName = 'uni0413'
             composites[name] = glyph.getComponentNames(glyf)
         elif glyph.numberOfContours > 0 and glyph.flags[0] & 0x40:
             # A repeated first point flag in the TTC duplicates OVERLAP_SIMPLE.
@@ -501,7 +506,7 @@ def rename(font, style, italic):
     full = FAMILY + ' ' + face
     ps = FAMILY + '-' + face.replace(' ', '')
     names = {
-        1: legacy, 2: sub, 3: '1.960;' + ps, 4: full, 5: 'Version 1.960',
+        1: legacy, 2: sub, 3: '1.970;' + ps, 4: full, 5: 'Version 1.970',
         6: ps, 10: 'A monospace family for code, derived from Iosevka Term Extended 33.3.1 by Renzhi Li.',
         16: FAMILY, 17: face, 21: FAMILY, 22: face,
     }
@@ -509,7 +514,7 @@ def rename(font, style, italic):
     for record in table.names:
         if record.nameID in names:
             record.string = names[record.nameID].encode(record.getEncoding())
-    font['head'].fontRevision = 1.96
+    font['head'].fontRevision = 1.97
     font['head'].macStyle &= ~64  # normal width within this family
     font['OS/2'].usWidthClass = 5
     return ps
