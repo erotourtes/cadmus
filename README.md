@@ -35,6 +35,8 @@ Set `editor.fontLigatures` to `false` for separate operator characters. In other
 
 ## Design
 
+Version 1.94 gives `G` the short, rounded foot of `a` and `m` the rounded entry of `n`. The straight stems and flatter curves of `B` and `P` help distinguish them from the original undotted `8`. Compare `Ga`, `8BPR` and `nm` in **Alphabet**.
+
 Version 1.93 gives `%` two smaller loops and a continuous slash. With ligatures enabled, `__` and `___` use the same narrow gaps as `--` and `---`. A single underscore and runs of four or more keep their usual spacing. See **Operators** for `__init__` and **Numbers** for percentages.
 
 Version 1.92 gives `!=` and `!==` a rounded slash sized to the two or three bars it crosses. Starting at `!===`, the exclamation mark and each equals sign appear separately. The `@` now shares the curved sides of `q` and `p` and the rounded foot of `a`.
