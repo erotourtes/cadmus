@@ -38,16 +38,21 @@ def at_sign(weight, italic):
     """Fit a single-storey bowl and open return in a single cell."""
     path = TTGlyphPen(None)
     p = slant(path, italic)
+    # Align with d so automatic underline skipping clears the whole return.
+    top, bottom = 805, -3
+    if italic:
+        # Center the slant on the raised outline to keep both shoulders in-cell.
+        shift = round((340 - (top + bottom) / 2) * 160 / 966)
+        p = TransformPen(p, (1, 0, 0, 1, shift, 0))
     level = (weight - 400) // 100
     # Allow for three vertical strokes and the narrow gap between the bowls.
     stem = 74 + 8 * level
     bar = 72 + 8 * level
     left = 37 - level * 3 + (17 if italic else 0)
     right = 600 - left
-    top, bottom = 770, -90
     inner = right - stem
     bowl = 224 - 2 * level
-    high, low = 533 + 3 * level, 124 - 3 * level
+    high, low = 591 + 3 * level, 198 - 3 * level
     tail = 403 + 2 * level
     outer = 172
     turn = 128
