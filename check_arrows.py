@@ -195,8 +195,9 @@ def check_punctuation(font, path):
                 assert name != cmap[ord('|')] and sum(not (flag & 1) for flag in flags) == 4, (path, word)
 
     # Check clearance along the slant, where a simple bounding box can overlap.
+    slope = 160/966 if font['head'].macStyle & 2 else 0
+
     def span(name):
-        slope = 160/966 if font['head'].macStyle & 2 else 0
         xs = [x - (y - 340) * slope for x, y in contours(name)[0]]
         return min(xs), max(xs)
 
@@ -214,13 +215,20 @@ def check_punctuation(font, path):
     assert glyf[cmap[ord('Q')]].yMin < -100
     assert len({tuple(parts(c)[0]) for c in '$5Ss'}) == 4
     assert parts('G')[0][-7:] == parts('d')[0][-7:]
-    # The outward foot distinguishes a from o at small sizes, even in italics.
+    # Keep the short foot and the straight quote's stroke width, even in italics.
     def foot_edge(char):
         return max(x for x, y in parts(char)[0] if y < 100)
 
     assert 50 <= foot_edge('a') - foot_edge('d') <= 75, path
+    small_a = parts('a')
+    assert len(small_a) == 3 and len(parts('o')) == 2, path
+    mark = small_a[-1]
+    assert (min(y for x, y in mark), max(y for x, y in mark)) == (176, 360), path
+    quote, = parts("'")
+    for (x, y), (u, v) in zip(mark, quote, strict=True):
+        assert abs((u - x) - (v - y) * slope - 17) <= 1, path
     for char in 'àáäåа':  # Includes Cyrillic small a.
-        assert parts(char)[:2] == parts('a'), (path, char)
+        assert parts(char)[:len(small_a)] == small_a, (path, char)
     assert glyf[cmap[ord('m')]].yMax == glyf[cmap[ord('n')]].yMax
     # B and P have a long, uninterrupted left stem. The two loops of 8
     # have a break in the silhouette on both sides at the waist.

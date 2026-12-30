@@ -38,6 +38,22 @@ def adjust(glyph, lower, regular, italic):
     glyph.removeHinting()
 
 
+def mark_small_a(glyph, quote, italic):
+    """Center a shortened straight quote in the finished bowl of a."""
+    # Move the two ends independently to keep the quote's width and radii.
+    # The bowl center is 17 units left of the cell center to allow for the foot.
+    bottom, top = X_HEIGHT // 2 - 92, X_HEIGHT // 2 + 92
+    slope = 160 / 966 if italic else 0
+    low = min(y for x, y in quote.coordinates)
+    high = max(y for x, y in quote.coordinates)
+    for x, y in quote.coordinates:
+        dy = bottom - low if y < (low + high) / 2 else top - high
+        glyph.coordinates.append((x - 17 + round(slope * dy), y + dy))
+    glyph.flags.extend(quote.flags)
+    glyph.endPtsOfContours.append(len(glyph.coordinates) - 1)
+    glyph.numberOfContours += 1
+
+
 def refine_letters(font, forms, weight, italic):
     os2, hhea = font['OS/2'], font['hhea']
     os2.sxHeight = X_HEIGHT
@@ -84,3 +100,5 @@ def refine_letters(font, forms, weight, italic):
         if glyph.numberOfContours and (lower or weight == 400):
             forms[name] = deepcopy(glyph)
             adjust(forms[name], lower, weight == 400, italic)
+
+    mark_small_a(forms['a'], forms['quotesingle'], italic)

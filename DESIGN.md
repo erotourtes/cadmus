@@ -20,7 +20,7 @@ The **Alphabet** and **Numbers** samples put similar shapes next to one another.
 
 | Compare | What to look for |
 | --- | --- |
-| `boat boot`, `coat coot`, `paq` | The single-storey `a` shares its bowl with `p` and `q`. A short outward foot separates it from `o`. |
+| `boat boot`, `coat coot`, `paq`, `a0o` | The single-storey `a` shares its bowl with `p` and `q`. A short outward foot and a vertical stroke inside the bowl distinguish `a` from `o`. The stroke keeps the width and rounded corners of the straight apostrophe. |
 | `0OQ`, `1Il` | A softly squared dot marks zero. The tail of `Q` drops below the baseline. The foot of `1` and the hook of `l` distinguish the vertical strokes. |
 | `8BPR` | The lower loop of `8` is slightly larger. The straight left stems of `B`, `P` and `R` keep their bowls distinct from the digit. |
 | `$5Ss` | Short vertical strokes enter the curves of `$`. The flat top of `5` and the open ends of `S` give each a different silhouette. |
@@ -30,7 +30,7 @@ The **Alphabet** and **Numbers** samples put similar shapes next to one another.
 
 **Languages** shows accented Latin letters in context. Umlaut dots follow the dot on `i`. The middle stroke of `ß` stays level through the turn. Tall letters leave extra room for accents, including the shorter hook on `ḟ`. The strokes in `Łł` and `Øø` follow the base letters.
 
-**Cyrillic** starts with the Ukrainian alphabet and includes Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian and Russian text. Compare `б6` and `З3` at small sizes. The upturn on `б` and the rounded ends of `З` distinguish them from the digits. Cyrillic `а` shares the Latin foot. The short feet of `Дд` and curved joins of `Жж` leave room around the central strokes.
+**Cyrillic** starts with the Ukrainian alphabet and includes Ukrainian, Belarusian, Bulgarian, Serbian, Macedonian and Russian text. Compare `б6` and `З3` at small sizes. The upturn on `б` and the rounded ends of `З` distinguish them from the digits. Cyrillic `а` shares the foot and inner stroke of Latin `a`. The short feet of `Дд` and curved joins of `Жж` leave room around the central strokes.
 
 Switch to Italic to see the loop of `д`. Language tags in the samples activate localized Bulgarian, Serbian and Macedonian forms where available.
 
