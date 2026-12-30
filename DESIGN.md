@@ -12,7 +12,7 @@ The character count above each sample estimates how many cells fit across the fu
 
 The lowercase `x` is 536 units tall. The default line height is 1.30 em in applications that use the font’s line metrics. At 16 px that works out to about 21 px per line. Editors can override this setting.
 
-Cadmus places the top of the underline 165 units below the baseline. The 50-unit stroke leaves space beneath underscores in names such as `read_file`. The **Operators** sample uses the font's underline and strikethrough settings. Some editors choose their own line positions.
+Use **U** and **S** to toggle underline and strikethrough independently on any sample. Try `dev_name@git.example` in **Operators** to compare how the line passes beneath `_`, `@` and `g`. Cadmus places the top of the underline 165 units below the baseline. The 50-unit stroke clears the underscore and ends level with the bottom of `g`. Some editors choose their own line positions.
 
 ## Letters and numbers
 

@@ -36,6 +36,8 @@ output { min-width: 5ch; font-variant-numeric: tabular-nums }
 .styles button:hover { background: #e7ebe4 }
 .styles button[aria-pressed=true] { background: #d6ebe0; color: #075646 }
 .styles i { font: italic 600 18px Georgia, serif }
+.styles u { text-underline-offset: 2px }
+.styles s { text-decoration-thickness: 2px }
 .switch input {
   appearance: none; width: 32px; height: 19px; margin: 0; padding: 3px;
   background: #9da8a0; border-radius: 12px;
@@ -68,9 +70,13 @@ h2 { margin: 0 0 18px; justify-content: space-between; gap: 6px; flex-wrap: wrap
   font-size: 3em; line-height: 1.25; border: 1px dashed var(--rule);
   background: repeating-linear-gradient(to right, transparent 0 calc(1ch - 1px), var(--rule) calc(1ch - 1px) 1ch);
 }
-pre { margin: 0; font-size: var(--size); line-height: 1.52; tab-size: 4; overflow-x: auto; scrollbar-width: thin; scrollbar-color: #9eafa3 transparent }
-pre u, pre s { text-decoration-thickness: from-font }
-pre u { text-underline-position: from-font }
+pre {
+  margin: 0; font-size: var(--size); line-height: 1.52; tab-size: 4;
+  overflow-x: auto; scrollbar-width: thin; scrollbar-color: #9eafa3 transparent;
+  text-decoration-line: var(--decoration, none);
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+}
 .keyword { color: #a3412e }
 .fn { color: #116952 }
 .num { color: #5e4d98 }
@@ -87,10 +93,14 @@ pre u { text-underline-position: from-font }
 }
 @media (max-width: 550px) {
   body { padding-inline: 16px }
-  #samples, .settings { justify-content: space-between; width: 100%; gap: 5px }
-  .settings { flex-wrap: wrap }
+  #samples { width: 100%; gap: 5px 16px }
+  .settings { justify-content: space-between; width: 100%; gap: 5px; flex-wrap: wrap }
   .size, .switch { gap: 6px }
   .size input { width: 21vw }
   button, .switch, output { font-size: 14px }
   #samples button { font-size: clamp(13px, 4vw, 14px) }
+}
+@media (max-width: 425px) {
+  .size { width: 100% }
+  .size input { flex: 1 }
 }

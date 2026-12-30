@@ -22,9 +22,11 @@
     </div>
     <div class="settings">
       <label class="size"><input type="range" id="size" min="11" max="36" value="18" aria-label="Font size in pixels"><output for="size">18 px</output></label>
-      <div class="styles">
+      <div class="styles" role="group" aria-label="Text styles">
         <button id="bold" aria-pressed="false" aria-label="Bold" title="Bold"><b>B</b></button>
         <button id="italic" aria-pressed="false" aria-label="Italic" title="Italic"><i>I</i></button>
+        <button id="underline" aria-pressed="false" aria-label="Underline" title="Underline"><u>U</u></button>
+        <button id="strike" aria-pressed="false" aria-label="Strikethrough" title="Strikethrough"><s>S</s></button>
       </div>
       <label class="switch"><input type="checkbox" id="ligatures" checked>Ligatures</label>
     </div>
@@ -48,7 +50,8 @@
 ok ? a * b : 0;  /* x ** 2 */
 if (i !== j &amp;&amp; ~mask) return;
 snake_case   __init__   n % 2
-<s>old_name</s>   <u>read_file(path)</u>
+old_name   read_file(path)
+dev_name@git.example
 
 =   ==   ===   ====   =====
 !   !=   !==   !===   !====

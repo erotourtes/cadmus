@@ -77,16 +77,24 @@ size.value = Math.max(12, Math.min(19, Math.floor(panes[0].clientWidth / 20)));
 size.oninput = resize;
 resize();
 
-function toggle(id, property, on, off) {
+function toggle(id, update) {
   const button = byId(id);
   button.onclick = () => {
     const pressed = button.getAttribute('aria-pressed') !== 'true';
     button.setAttribute('aria-pressed', pressed);
-    set(property, pressed ? on : off);
+    update(pressed);
   };
 }
-toggle('bold', 'weight', '700', '400');
-toggle('italic', 'style', 'italic', 'normal');
+toggle('bold', pressed => set('weight', pressed ? '700' : '400'));
+toggle('italic', pressed => set('style', pressed ? 'italic' : 'normal'));
+function decorate() {
+  const lines = [];
+  if (byId('underline').getAttribute('aria-pressed') === 'true') lines.push('underline');
+  if (byId('strike').getAttribute('aria-pressed') === 'true') lines.push('line-through');
+  set('decoration', lines.join(' ') || 'none');
+}
+toggle('underline', decorate);
+toggle('strike', decorate);
 byId('ligatures').onchange = e => {
   set('features', e.target.checked ? 'normal' : '"calt" 0, "liga" 0, "clig" 0');
 };
