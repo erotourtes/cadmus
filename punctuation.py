@@ -6,6 +6,7 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 from letterforms import box
+from reading import X_HEIGHT
 
 
 def asterisk(p, level, center):
@@ -34,7 +35,10 @@ def punctuation(weight, italic, slant):
     level = (weight - 400) // 100
     stem = 74 + 10 * level
     bar = 70 + 8 * level
-    dot = 126 + 10 * level
+    # Give code punctuation more presence. Quotes and division signs
+    # keep their smaller dots to preserve the space between strokes.
+    small_dot = 126 + 10 * level
+    dot = 142 + 10 * level
     corner = 16 + 2 * level
     forms = {}
 
@@ -42,23 +46,23 @@ def punctuation(weight, italic, slant):
         path = TTGlyphPen(None)
         p = slant(path, italic)
         if inverted:
-            p = TransformPen(p, (-1, 0, 0, -1, 600, 520))
+            p = TransformPen(p, (-1, 0, 0, -1, 600, X_HEIGHT))
         if mirror:
             p = ReverseContourPen(TransformPen(p, (-1, 0, 0, 1, 600, 0)))
         return path, p
 
-    def stop(p, y=0):
-        box(p, 300 - dot/2, y, 300 + dot/2, y + dot, dot/4)
+    def stop(p, y=0, size=dot):
+        box(p, 300 - size/2, y, 300 + size/2, y + size, size/4)
 
-    def comma(p):
-        x, z = 300 - dot/2, 300 + dot/2
-        r = dot/4
+    def comma(p, size=dot):
+        x, z = 300 - size/2, 300 + size/2
+        r = size/4
         p.moveTo((x + r, 0))
         p.qCurveTo((x, 0), (x, r))
-        p.lineTo((x, dot - r))
-        p.qCurveTo((x, dot), (x + r, dot))
-        p.lineTo((z - r, dot))
-        p.qCurveTo((z, dot), (z, dot - r))
+        p.lineTo((x, size - r))
+        p.qCurveTo((x, size), (x + r, size))
+        p.lineTo((z - r, size))
+        p.qCurveTo((z, size), (z, size - r))
         p.lineTo((z, 30))
         p.qCurveTo((z, -66), (252, -193))
         p.lineTo((200 - level * 4, -152))
@@ -68,7 +72,7 @@ def punctuation(weight, italic, slant):
     for name in ('period', 'comma', 'colon', 'semicolon'):
         path, p = begin()
         if name in ('colon', 'semicolon'):
-            stop(p, 520 - dot)
+            stop(p, X_HEIGHT - dot)
         if name in ('comma', 'semicolon'):
             comma(p)
         else:
@@ -79,11 +83,11 @@ def punctuation(weight, italic, slant):
     # already reference these components in the source font.
     for name, transform in (
         ('quotesinglbase', (1, 0, 0, 1, 0, 0)),
-        ('uni02BC', (1, 0, 0, 1, 0, 780 - dot)),
-        ('uni02BB', (-1, 0, 0, -1, 600, 460 + dot)),
+        ('uni02BC', (1, 0, 0, 1, 0, 780 - small_dot)),
+        ('uni02BB', (-1, 0, 0, -1, 600, 460 + small_dot)),
     ):
         path, p = begin()
-        comma(TransformPen(p, transform))
+        comma(TransformPen(p, transform), small_dot)
         forms[name] = path.glyph()
 
     # Fit one or two parallel chevrons in the same character cell.
@@ -111,7 +115,7 @@ def punctuation(weight, italic, slant):
 
     # Match the upright stroke and the gap above the dot in both marks.
     l, r = 300 - stem/2, 300 + stem/2
-    base = 220 + 6 * level
+    base = 236 + 6 * level
     x = 99 - 4 * level
     z = 600 - x
     a, b = x + stem, z - stem
@@ -175,8 +179,8 @@ def punctuation(weight, italic, slant):
     forms['ellipsis.NWID'] = path.glyph()
 
     path, p = begin()
-    stop(p, 65)
-    stop(p, 615 - dot)
+    stop(p, 65, small_dot)
+    stop(p, 615 - small_dot, small_dot)
     box(p, 88, 340 - bar/2, 512, 340 + bar/2, bar/2)
     forms['divide'] = path.glyph()
 

@@ -242,9 +242,26 @@ def check_kitty_joins(font, path):
                    for name, direction in zip(names, joins, strict=True)), (path, word, names)
 
 
+def check_metrics(font, path):
+    os2, hhea = font['OS/2'], font['hhea']
+    assert os2.sTypoAscender - os2.sTypoDescender + os2.sTypoLineGap == 1300, path
+    assert hhea.ascent - hhea.descent + hhea.lineGap == 1300, path
+    cmap, glyf = font.getBestCmap(), font['glyf']
+    assert glyf[cmap[ord('x')]].yMax == os2.sxHeight == 536, path
+    assert all(font['hmtx'][cmap[c]][0] == 600 for c in range(32, 127)), path
+    period = glyf[cmap[ord('.')]]
+    assert period.yMax - period.yMin == 142 + (os2.usWeightClass - 400) // 10, path
+    if os2.usWeightClass == 400 and not font['head'].macStyle & 2:
+        stem = [x for x, y in glyf[cmap[ord('H')]].coordinates if x < 300]
+        assert max(stem) - min(stem) == 89, path
+
+
 def check(path, *, desktop=True):
     with TTFont(path) as font:
+        check_metrics(font, path)
         if desktop:
+            assert font['name'].getBestFamilyName() == 'Cadmus', path
+            assert font['name'].getDebugName(6) == path.stem, path
             check_kitty_joins(font, path)
         post = font['post']
         assert (post.underlinePosition, post.underlineThickness) == (-165, 50), path

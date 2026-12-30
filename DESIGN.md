@@ -10,6 +10,8 @@ Printable ASCII occupies 600 units in a 1,000-unit em. At 16 px, each cell is 9.
 
 The character count above each sample estimates how many cells fit across the full browser window, excluding editor gutters and sidebars from the calculation. Hover over the count or focus it to see the cell width and the capacity of that pane.
 
+The lowercase `x` is 536 units tall. The default line height is 1.30 em in applications that use the font’s line metrics. At 16 px that works out to about 21 px per line. Editors can override this setting.
+
 Cadmus places the top of the underline 165 units below the baseline. The 50-unit stroke leaves space beneath underscores in names such as `read_file`. The **Operators** sample uses the font's underline and strikethrough settings. Some editors choose their own line positions.
 
 ## Letters and numbers
@@ -34,7 +36,7 @@ Switch to Italic to see the loop of `д`. Language tags in the samples activate 
 
 ## Punctuation and operators
 
-The dots in `?!.,:;` follow the softly squared dot of `i`. The six-spoke asterisk sits on the same axis as `+` and `=` and shifts vertically in `/*` and `*/`. Braces and parentheses follow the height of the square brackets. The open tail of `@` leaves space inside its bowl, even in Bold. The slash in `%` stays continuous.
+The dots in `?!.,:;` share the softly squared corners of the dot on `i`. They are slightly larger to make punctuation easier to spot in expressions such as `data?.cost ?? 1.05`. The six-spoke asterisk sits on the same axis as `+` and `=` and shifts vertically in `/*` and `*/`. Braces and parentheses follow the height of the square brackets. The open tail of `@` leaves space inside its bowl, even in Bold. The slash in `%` stays continuous.
 
 In **Operators**, toggle **Ligatures** to compare the original characters with their contextual forms.
 

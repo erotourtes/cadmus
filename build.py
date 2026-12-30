@@ -16,6 +16,7 @@ from latin import latin
 from letterforms import box, letterforms, soften
 from ligatures import programming_ligatures
 from punctuation import punctuation
+from reading import refine_letters
 from symbols import equalities, symbols
 
 ROOT = Path(__file__).resolve().parent
@@ -477,6 +478,7 @@ def customize(font, weight, italic, corners):
         **comparisons(glyf, weight, italic),
         **arrows(font, weight, italic),
     }
+    refine_letters(font, replacements, weight, italic)
     for name, glyph in replacements.items():
         glyph.recalcBounds(glyf)
         glyf[name] = glyph
