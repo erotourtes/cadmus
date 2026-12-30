@@ -5,7 +5,6 @@ import subprocess
 import unicodedata
 from pathlib import Path
 
-from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 
 
@@ -258,13 +257,11 @@ def check_metrics(font, path):
     cmap, glyf = font.getBestCmap(), font['glyf']
     assert glyf[cmap[ord('x')]].yMax == os2.sxHeight == 536, path
     assert all(font['hmtx'][cmap[c]][0] == 600 for c in range(32, 127)), path
-    # Browsers may place the underline closer to the baseline than the font
-    # suggests. Keep @ level with d and check the actual curves in italics.
-    bounds = BoundsPen(None)
-    glyf[cmap[ord('@')]].draw(bounds, glyf)
-    left, bottom, right, top = bounds.bounds
-    d = glyf[cmap[ord('d')]]
-    assert (bottom, top) == (d.yMin, d.yMax) and 0 <= left < right <= 600, path
+    # The return of @ dips below the baseline but clears the font underline.
+    at = glyf[cmap[ord('@')]]
+    post = font['post']
+    assert (at.yMin, at.yMax) == (-90, 770), path
+    assert at.yMin - post.underlinePosition >= post.underlineThickness, path
     period = glyf[cmap[ord('.')]]
     assert period.yMax - period.yMin == 142 + (os2.usWeightClass - 400) // 10, path
     if os2.usWeightClass == 400 and not font['head'].macStyle & 2:
