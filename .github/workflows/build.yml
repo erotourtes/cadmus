@@ -39,7 +39,7 @@ jobs:
           uv run --locked build_webfonts.py --source upstream
           uv run --locked check_site.py
       - name: Package fonts with the offline comparison
-        run: zip -qr Cadmus.zip fonts docs LICENSE.md README.md DESIGN.md BUILDING.md
+        run: zip -qr Cadmus.zip fonts docs LICENSE.md README.md INSTALL.md DESIGN.md BUILDING.md
       - name: Upload installable fonts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
